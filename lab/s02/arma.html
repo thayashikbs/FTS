@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>ARMA モデル: 同定・推定・診断・予測 – 金融時系列解析 R 演習</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta content="../" name="quarto:offset"/>
+
+<link href="../s01/stationarity.html" rel="prev"/>
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="../site_libs/bootstrap/bootstrap-b9f6d59c70b831ea93a2932cbb9088c8.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<link href="../lab.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar docked nav-fixed quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ウェブサイト" class="navbar navbar-expand-lg" data-bs-theme="dark">
+<div class="navbar-container container-fluid">
+<div class="navbar-brand-container mx-auto">
+<a class="navbar-brand" href="../index.html">
+<span class="navbar-title">金融時系列解析 R 演習</span>
+</a>
+</div>
+<button aria-controls="navbarCollapse" aria-expanded="false" aria-label="ナビゲーションを切り替える" class="navbar-toggler" data-bs-target="#navbarCollapse" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="navbarCollapse">
+<ul class="navbar-nav navbar-nav-scroll me-auto">
+<li class="nav-item">
+<a aria-current="page" class="nav-link active" href="../index.html">
+<span class="menu-text">はじめに</span></a>
+</li>
+<li class="nav-item">
+
+<span class="menu-text">レクチャーノート</span>
+</li>
+</ul>
+</div> <!-- /navcollapse -->
+<div class="quarto-navbar-tools">
+</div>
+<div class="" id="quarto-search" title="サーチ"></div>
+</div> <!-- /container-fluid -->
+</nav>
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../s02/arma.html">第2日 ARMA・トレンドと季節性</a></li><li class="breadcrumb-item"><a href="../s02/arma.html">ARMA モデル: 同定・推定・診断・予測</a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article page-navbar" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="セクション" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" id="quarto-sidebar">
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../setup.html">
+<span class="menu-text">準備</span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../data.html">
+<span class="menu-text">データ</span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../tsobjects.html">
+<span class="menu-text">R で時系列を扱う</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第1日 導入・定常性</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../s01/intro.html">
+<span class="menu-text">時系列データの扱いと, 金融時系列の実証的特徴</span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../s01/stationarity.html">
+<span class="menu-text">定常性と自己相関関数 (ACF), ノイズの検定</span></a>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第2日 ARMA・トレンドと季節性</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="../s02/arma.html">
+<span class="menu-text">ARMA モデル: 同定・推定・診断・予測</span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">トレンドと季節性: 移動平均, 時系列の分解, 指数平滑化</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第3日 ARIMA・単位根・時系列回帰</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">ARIMA / SARIMA モデル: 同定・推定・診断・予測</span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">確率的トレンドと単位根検定 (+ バブルの検出)</span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">時系列回帰: 見せかけの回帰, ARIMA 誤差付き回帰, 分布ラグ</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">第4日 GARCH・長期記憶と非線形</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">ARCH/GARCH モデル</span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">長期記憶モデルとレジーム・スイッチング・モデル</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-5" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-5" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-5-label">第5日 VAR</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-5">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">VAR モデルと VAR 解析 (Granger 因果性, インパルス応答, 分散分解)</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-6" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-6" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-6-label">第6日 共和分・ECM・多変量 GARCH</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-6">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">共和分と誤差修正モデル</span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">多変量 GARCH: 時間とともに変わる相関</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-7" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-7" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-7-label">第7日 状態空間モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-7">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">状態空間モデル (線形ガウス): 局所水準, トレンドと季節, 時変ベータ</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-8" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-8" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-8-label">第8日 生成モデル・時系列基盤モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-8">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">生成モデルと時系列基盤モデル: 生成パスの評価, 拡散とトークン化の考え方</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-9" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-9" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-9-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-9">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">スペクトル解析: ピリオドグラム, スペクトル密度, 線形フィルター</span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text">高頻度データ: 実現ボラティリティ, ノイズ, 非同期性, 取引間隔のモデル</span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="../utils.html">
+<span class="menu-text">共通の関数 (fts_utils.R)</span></a>
+</div>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav aria-labelledby="toc-title" class="toc-active" id="TOC" role="doc-toc">
+<h2 id="toc-title">目次</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#準備" href="#準備" id="toc-準備">0. 準備</a></li>
+<li><a class="nav-link" data-scroll-target="#シミュレーション-ar-ma-arma-の-acf-pacf-の形を見る" href="#シミュレーション-ar-ma-arma-の-acf-pacf-の形を見る" id="toc-シミュレーション-ar-ma-arma-の-acf-pacf-の形を見る">1. シミュレーション: AR, MA, ARMA の ACF / PACF の形を見る</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#ar2" href="#ar2" id="toc-ar2">1.1 AR(2)</a></li>
+<li><a class="nav-link" data-scroll-target="#ma2" href="#ma2" id="toc-ma2">1.2 MA(2)</a></li>
+<li><a class="nav-link" data-scroll-target="#arma11" href="#arma11" id="toc-arma11">1.3 ARMA(1,1)</a></li>
+<li><a class="nav-link" data-scroll-target="#標本-acf-pacf-を理論値と重ねる" href="#標本-acf-pacf-を理論値と重ねる" id="toc-標本-acf-pacf-を理論値と重ねる">1.4 標本 ACF / PACF を理論値と重ねる</a></li>
+<li><a class="nav-link" data-scroll-target="#ψ-重み-インパルス応答-1単位のショックが-j-期後の値に与える影響" href="#ψ-重み-インパルス応答-1単位のショックが-j-期後の値に与える影響" id="toc-ψ-重み-インパルス応答-1単位のショックが-j-期後の値に与える影響">1.5 ψ 重み (インパルス応答): 1単位のショックが j 期後の値に与える影響</a></li>
+<li><a class="nav-link" data-scroll-target="#拡張自己相関関数-eacf-で-arma-の次数の候補を探す" href="#拡張自己相関関数-eacf-で-arma-の次数の候補を探す" id="toc-拡張自己相関関数-eacf-で-arma-の次数の候補を探す">1.6 拡張自己相関関数 (EACF) で ARMA の次数の候補を探す</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#推定診断予測の基本操作-真の値が分かっているデータで" href="#推定診断予測の基本操作-真の値が分かっているデータで" id="toc-推定診断予測の基本操作-真の値が分かっているデータで">2. 推定・診断・予測の基本操作 (真の値が分かっているデータで)</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#推定" href="#推定" id="toc-推定">2.1 推定</a></li>
+<li><a class="nav-link" data-scroll-target="#次数の選択-aic-bic-を比べる" href="#次数の選択-aic-bic-を比べる" id="toc-次数の選択-aic-bic-を比べる">2.2 次数の選択: AIC / BIC を比べる</a></li>
+<li><a class="nav-link" data-scroll-target="#診断-残差は白色ノイズか" href="#診断-残差は白色ノイズか" id="toc-診断-残差は白色ノイズか">2.3 診断: 残差は白色ノイズか</a></li>
+<li><a class="nav-link" data-scroll-target="#係数を-0-に固定して推定する-有意でない係数を除く" href="#係数を-0-に固定して推定する-有意でない係数を除く" id="toc-係数を-0-に固定して推定する-有意でない係数を除く">2.4 係数を 0 に固定して推定する (有意でない係数を除く)</a></li>
+<li><a class="nav-link" data-scroll-target="#予測" href="#予測" id="toc-予測">2.5 予測</a></li>
+<li><a class="nav-link" data-scroll-target="#自動選択-forecastauto.arima" href="#自動選択-forecastauto.arima" id="toc-自動選択-forecastauto.arima">2.6 自動選択 (forecast::auto.arima)</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#実データ-日本の鉱工業生産-前年同月比-に-arma-を当てはめる" href="#実データ-日本の鉱工業生産-前年同月比-に-arma-を当てはめる" id="toc-実データ-日本の鉱工業生産-前年同月比-に-arma-を当てはめる">3. 実データ: 日本の鉱工業生産 (前年同月比) に ARMA を当てはめる</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#データの準備" href="#データの準備" id="toc-データの準備">3.1 データの準備</a></li>
+<li><a class="nav-link" data-scroll-target="#推定と比較" href="#推定と比較" id="toc-推定と比較">3.2 推定と比較</a></li>
+<li><a class="nav-link" data-scroll-target="#診断" href="#診断" id="toc-診断">3.3 診断</a></li>
+<li><a class="nav-link" data-scroll-target="#季節-arma-ラグ-12-の-ma-項を加える" href="#季節-arma-ラグ-12-の-ma-項を加える" id="toc-季節-arma-ラグ-12-の-ma-項を加える">3.4 季節 ARMA: ラグ 12 の MA 項を加える</a></li>
+<li><a class="nav-link" data-scroll-target="#予測-1" href="#予測-1" id="toc-予測-1">3.5 予測</a></li>
+<li><a class="nav-link" data-scroll-target="#参考-株価の収益率は-arma-の例としては不向き" href="#参考-株価の収益率は-arma-の例としては不向き" id="toc-参考-株価の収益率は-arma-の例としては不向き">3.6 参考: 株価の収益率は ARMA の例としては不向き</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#自分で試す" href="#自分で試す" id="toc-自分で試す">4. 自分で試す</a></li>
+</ul>
+</nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header"><nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../s02/arma.html">第2日 ARMA・トレンドと季節性</a></li><li class="breadcrumb-item"><a href="../s02/arma.html">ARMA モデル: 同定・推定・診断・予測</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">ARMA モデル: 同定・推定・診断・予測</h1>
+<p class="subtitle lead">金融時系列解析 2026年度 第2日 R演習 (1)</p>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>このページは, R 演習のスクリプト <a href="R_arma_120326.R"><code>R_arma_120326.R</code></a> をそのまま実行した結果である (第2日, 12/03/2026)。手元の RStudio / Positron でスクリプトを実行し, 出力や図をこのページと見比べて確認できる。データの中身を表示する出力は, 公開版では省略している。</p>
+</div>
+</div>
+</div>
+<p><strong>このスクリプトの流れ</strong></p>
+<ul>
+<li><ol start="0" type="1">
+<li>準備</li>
+</ol></li>
+<li><ol type="1">
+<li>シミュレーション: AR, MA, ARMA の ACF / PACF の形を見る (理論値との比較, ψ 重み)</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>推定・診断・予測の基本操作 (真の値が分かっているデータで)</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>実データ: 日本の鉱工業生産 (前年同月比) に ARMA, 季節 ARMA を当てはめる</li>
+</ol></li>
+<li><ol start="4" type="1">
+<li>自分で試す</li>
+</ol></li>
+</ul>
+<section class="level2 unnumbered" id="準備">
+<h2 class="unnumbered anchored" data-anchor-id="準備">0. 準備</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"fts_utils.R"</span>)</span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a><span class="fu">options</span>(<span class="at">fts.data_dir =</span> <span class="st">"datasets"</span>)</span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(forecast)    <span class="co"># auto.arima(), forecast()</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level2 unnumbered" id="シミュレーション-ar-ma-arma-の-acf-pacf-の形を見る">
+<h2 class="unnumbered anchored" data-anchor-id="シミュレーション-ar-ma-arma-の-acf-pacf-の形を見る">1. シミュレーション: AR, MA, ARMA の ACF / PACF の形を見る</h2>
+<p>パラメータ (ここを変えて試す)</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a>n      <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb2-2"><a aria-hidden="true" href="#cb2-2" tabindex="-1"></a>phi_ar <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">1.3</span>, <span class="sc">-</span><span class="fl">0.4</span>)     <span class="co"># AR(2): 特性方程式の解が実数 → ACF は単調に減衰</span></span>
+<span id="cb2-3"><a aria-hidden="true" href="#cb2-3" tabindex="-1"></a>phi_cy <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">0.7</span>)     <span class="co"># AR(2): 解が複素数 → ACF は振動しながら減衰 (景気循環的)</span></span>
+<span id="cb2-4"><a aria-hidden="true" href="#cb2-4" tabindex="-1"></a>theta  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.3</span>)      <span class="co"># MA(2)</span></span>
+<span id="cb2-5"><a aria-hidden="true" href="#cb2-5" tabindex="-1"></a>arma_ar <span class="ot">&lt;-</span> <span class="fl">0.8</span>; arma_ma <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.4</span>   <span class="co"># ARMA(1,1)</span></span>
+<span id="cb2-6"><a aria-hidden="true" href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a aria-hidden="true" href="#cb2-7" tabindex="-1"></a><span class="co"># 乱数の種: LN 第3章と同じ. 人工データ x_ar2, x_cy, x_ma2, x_arma をこの順に生成するので,</span></span>
+<span id="cb2-8"><a aria-hidden="true" href="#cb2-8" tabindex="-1"></a><span class="co"># 途中に乱数を使う行を足すと LN と数値が合わなくなる.</span></span>
+<span id="cb2-9"><a aria-hidden="true" href="#cb2-9" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+<section class="level3 unnumbered" id="ar2">
+<h3 class="unnumbered anchored" data-anchor-id="ar2">1.1 AR(2)</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" href="#cb3-1" tabindex="-1"></a>x_ar2 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ar =</span> phi_ar), <span class="at">n =</span> n)</span>
+<span id="cb3-2"><a aria-hidden="true" href="#cb3-2" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(x_ar2, <span class="at">title =</span> <span class="st">"AR(2): phi = (1.3, -0.4)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-4-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" href="#cb4-1" tabindex="-1"></a><span class="co"># PACF はラグ 2 で切れる. ACF は徐々に減衰する.</span></span>
+<span id="cb4-2"><a aria-hidden="true" href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a aria-hidden="true" href="#cb4-3" tabindex="-1"></a>x_cy <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ar =</span> phi_cy), <span class="at">n =</span> n)</span>
+<span id="cb4-4"><a aria-hidden="true" href="#cb4-4" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(x_cy, <span class="at">title =</span> <span class="st">"AR(2): phi = (0.8, -0.7), 複素数の解"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-4-2.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" href="#cb5-1" tabindex="-1"></a><span class="co"># 特性方程式 1 - phi1 z - phi2 z^2 = 0 の解 (絶対値がすべて 1 より大きければ定常)</span></span>
+<span id="cb5-2"><a aria-hidden="true" href="#cb5-2" tabindex="-1"></a>roots <span class="ot">&lt;-</span> <span class="fu">polyroot</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span>phi_cy))</span>
+<span id="cb5-3"><a aria-hidden="true" href="#cb5-3" tabindex="-1"></a>roots</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 0.571429+1.049781i 0.571429-1.049781i</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" href="#cb7-1" tabindex="-1"></a><span class="fu">Mod</span>(roots)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 1.195229 1.195229</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" href="#cb9-1" tabindex="-1"></a><span class="co"># 複素数の解のとき, ACF の振動の周期 k = 2 pi / arccos(phi1 / (2 sqrt(-phi2)))</span></span>
+<span id="cb9-2"><a aria-hidden="true" href="#cb9-2" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">/</span> <span class="fu">acos</span>(phi_cy[<span class="dv">1</span>] <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="sc">-</span>phi_cy[<span class="dv">2</span>])))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] 5.859454</code></pre>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="ma2">
+<h3 class="unnumbered anchored" data-anchor-id="ma2">1.2 MA(2)</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" href="#cb11-1" tabindex="-1"></a>x_ma2 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ma =</span> theta), <span class="at">n =</span> n)</span>
+<span id="cb11-2"><a aria-hidden="true" href="#cb11-2" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(x_ma2, <span class="at">title =</span> <span class="st">"MA(2): theta = (0.6, 0.3)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-5-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" href="#cb12-1" tabindex="-1"></a><span class="co"># ACF はラグ 2 で切れる. PACF は徐々に減衰する.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="arma11">
+<h3 class="unnumbered anchored" data-anchor-id="arma11">1.3 ARMA(1,1)</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-hidden="true" href="#cb13-1" tabindex="-1"></a>x_arma <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ar =</span> arma_ar, <span class="at">ma =</span> arma_ma), <span class="at">n =</span> n)</span>
+<span id="cb13-2"><a aria-hidden="true" href="#cb13-2" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(x_arma, <span class="at">title =</span> <span class="st">"ARMA(1,1): phi = 0.8, theta = -0.4"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-6-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" href="#cb14-1" tabindex="-1"></a><span class="co"># ACF も PACF も切れない → ACF / PACF だけでは次数を決めにくい.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="標本-acf-pacf-を理論値と重ねる">
+<h3 class="unnumbered anchored" data-anchor-id="標本-acf-pacf-を理論値と重ねる">1.4 標本 ACF / PACF を理論値と重ねる</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" href="#cb15-1" tabindex="-1"></a><span class="fu">compare_acf_pacf</span>() (理論 ACF・PACF と標本 ACF・PACF を並べる) は fts_utils.R で定義</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<p>LN 第3章 図3.1 (fig-ar-ma) と同じ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" href="#cb16-1" tabindex="-1"></a><span class="fu">compare_acf_pacf</span>(x_ar2, <span class="at">ar =</span> phi_ar, <span class="at">title =</span> <span class="st">"AR(2), 実数解"</span>) <span class="sc">/</span></span>
+<span id="cb16-2"><a aria-hidden="true" href="#cb16-2" tabindex="-1"></a>  <span class="fu">compare_acf_pacf</span>(x_cy, <span class="at">ar =</span> phi_cy, <span class="at">title =</span> <span class="st">"AR(2), 複素数解"</span>) <span class="sc">/</span></span>
+<span id="cb16-3"><a aria-hidden="true" href="#cb16-3" tabindex="-1"></a>  <span class="fu">compare_acf_pacf</span>(x_ma2, <span class="at">ma =</span> theta, <span class="at">title =</span> <span class="st">"MA(2)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-7-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-hidden="true" href="#cb17-1" tabindex="-1"></a><span class="fu">compare_acf_pacf</span>(x_arma, <span class="at">ar =</span> arma_ar, <span class="at">ma =</span> arma_ma, <span class="at">title =</span> <span class="st">"ARMA(1,1)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-7-2.png" width="770"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="ψ-重み-インパルス応答-1単位のショックが-j-期後の値に与える影響">
+<h3 class="unnumbered anchored" data-anchor-id="ψ-重み-インパルス応答-1単位のショックが-j-期後の値に与える影響">1.5 ψ 重み (インパルス応答): 1単位のショックが j 期後の値に与える影響</h3>
+<p>ARMA を MA(∞) で表したときの係数 psi_j. ARMAtoMA() で計算できる (psi_0 = 1)</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-hidden="true" href="#cb18-1" tabindex="-1"></a>psi_tbl <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">ar =</span> <span class="fu">numeric</span>(), <span class="at">ma =</span> <span class="fu">numeric</span>(), name) {</span>
+<span id="cb18-2"><a aria-hidden="true" href="#cb18-2" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">j =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>, <span class="at">psi =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">ARMAtoMA</span>(ar, ma, <span class="at">lag.max =</span> <span class="dv">15</span>)), <span class="at">model =</span> name)</span>
+<span id="cb18-3"><a aria-hidden="true" href="#cb18-3" tabindex="-1"></a>}</span>
+<span id="cb18-4"><a aria-hidden="true" href="#cb18-4" tabindex="-1"></a><span class="co"># LN 第3章 図3.2 (fig-psi) と同じ</span></span>
+<span id="cb18-5"><a aria-hidden="true" href="#cb18-5" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb18-6"><a aria-hidden="true" href="#cb18-6" tabindex="-1"></a>  <span class="fu">psi_tbl</span>(<span class="at">ar =</span> <span class="fl">0.8</span>, <span class="at">name =</span> <span class="st">"AR(1), φ = 0.8"</span>),</span>
+<span id="cb18-7"><a aria-hidden="true" href="#cb18-7" tabindex="-1"></a>  <span class="fu">psi_tbl</span>(<span class="at">ar =</span> arma_ar, <span class="at">ma =</span> arma_ma, <span class="at">name =</span> <span class="st">"ARMA(1,1), φ = 0.8, θ = −0.4"</span>),</span>
+<span id="cb18-8"><a aria-hidden="true" href="#cb18-8" tabindex="-1"></a>  <span class="fu">psi_tbl</span>(<span class="at">ar =</span> phi_cy, <span class="at">name =</span> <span class="st">"AR(2), φ = (0.8, −0.7)"</span>),</span>
+<span id="cb18-9"><a aria-hidden="true" href="#cb18-9" tabindex="-1"></a>  <span class="fu">psi_tbl</span>(<span class="at">ma =</span> theta, <span class="at">name =</span> <span class="st">"MA(2), θ = (0.6, 0.3)"</span>)</span>
+<span id="cb18-10"><a aria-hidden="true" href="#cb18-10" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb18-11"><a aria-hidden="true" href="#cb18-11" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(j, psi, <span class="at">colour =</span> model)) <span class="sc">+</span></span>
+<span id="cb18-12"><a aria-hidden="true" href="#cb18-12" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb18-13"><a aria-hidden="true" href="#cb18-13" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb18-14"><a aria-hidden="true" href="#cb18-14" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb18-15"><a aria-hidden="true" href="#cb18-15" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"j (期後)"</span>, <span class="at">y =</span> <span class="fu">expression</span>(psi[j]), <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-8-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-hidden="true" href="#cb19-1" tabindex="-1"></a><span class="co"># MA(2) は 2 期後で 0 になる. AR(2) の複素数解の場合は振動しながら減衰する.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="拡張自己相関関数-eacf-で-arma-の次数の候補を探す">
+<h3 class="unnumbered anchored" data-anchor-id="拡張自己相関関数-eacf-で-arma-の次数の候補を探す">1.6 拡張自己相関関数 (EACF) で ARMA の次数の候補を探す</h3>
+<p>LN 第3章 (eacf-sim) と同じ 表の「o」が作る三角形の頂点 (左上の角) が (p, q) の候補</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a aria-hidden="true" href="#cb20-1" tabindex="-1"></a>TSA<span class="sc">::</span><span class="fu">eacf</span>(x_arma, <span class="at">ar.max =</span> <span class="dv">5</span>, <span class="at">ma.max =</span> <span class="dv">6</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; AR/MA
+#&gt;   0 1 2 3 4 5 6
+#&gt; 0 x x x x x x x
+#&gt; 1 x o o o o o o
+#&gt; 2 x x o o o o o
+#&gt; 3 o x x o o o o
+#&gt; 4 x x x o o o o
+#&gt; 5 x x x x o o o</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section class="level2 unnumbered" id="推定診断予測の基本操作-真の値が分かっているデータで">
+<h2 class="unnumbered anchored" data-anchor-id="推定診断予測の基本操作-真の値が分かっているデータで">2. 推定・診断・予測の基本操作 (真の値が分かっているデータで)</h2>
+<section class="level3 unnumbered" id="推定">
+<h3 class="unnumbered anchored" data-anchor-id="推定">2.1 推定</h3>
+<p>LN 第3章 (fit-sim) と同じ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a aria-hidden="true" href="#cb22-1" tabindex="-1"></a>fit_11 <span class="ot">&lt;-</span> <span class="fu">arima</span>(x_arma, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb22-2"><a aria-hidden="true" href="#cb22-2" tabindex="-1"></a>fit_11</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt; Call:
+#&gt; arima(x = x_arma, order = c(1, 0, 1))
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1      ma1  intercept
+#&gt;       0.8085  -0.3447    -0.1090
+#&gt; s.e.  0.0413   0.0649     0.1388
+#&gt; 
+#&gt; sigma^2 estimated as 0.8349:  log likelihood = -664.61,  aic = 1337.22</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a aria-hidden="true" href="#cb24-1" tabindex="-1"></a><span class="co"># 推定値と真の値 (ar1 = 0.8, ma1 = -0.4) を比べる. s.e. の約2倍の範囲に入っているか.</span></span>
+<span id="cb24-2"><a aria-hidden="true" href="#cb24-2" tabindex="-1"></a><span class="co"># 注意: 出力の intercept は定数項 c ではなく平均 mu. c = mu * (1 - ar1 - ... - arp) (LN 第3章 §推定)</span></span>
+<span id="cb24-3"><a aria-hidden="true" href="#cb24-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mu =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_11)[<span class="st">"intercept"</span>]),</span>
+<span id="cb24-4"><a aria-hidden="true" href="#cb24-4" tabindex="-1"></a>  <span class="at">c  =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(fit_11)[<span class="st">"intercept"</span>] <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">coef</span>(fit_11)[<span class="st">"ar1"</span>])))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;          mu           c 
+#&gt; -0.10895877 -0.02086864</code></pre>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="次数の選択-aic-bic-を比べる">
+<h3 class="unnumbered anchored" data-anchor-id="次数の選択-aic-bic-を比べる">2.2 次数の選択: AIC / BIC を比べる</h3>
+<p>LN 第3章 表3.3 (tbl-ic-sim) と同じ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a aria-hidden="true" href="#cb26-1" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">p =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">q =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb26-2"><a aria-hidden="true" href="#cb26-2" tabindex="-1"></a>ic <span class="ot">&lt;-</span> grid <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a aria-hidden="true" href="#cb26-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fit =</span> <span class="fu">map2</span>(p, q, \(p, q) <span class="fu">arima</span>(x_arma, <span class="at">order =</span> <span class="fu">c</span>(p, <span class="dv">0</span>, q), <span class="at">method =</span> <span class="st">"ML"</span>,</span>
+<span id="cb26-4"><a aria-hidden="true" href="#cb26-4" tabindex="-1"></a>                                                      <span class="at">optim.control =</span> <span class="fu">list</span>(<span class="at">maxit =</span> <span class="dv">1000</span>))),</span>
+<span id="cb26-5"><a aria-hidden="true" href="#cb26-5" tabindex="-1"></a>         <span class="at">aic =</span> <span class="fu">map_dbl</span>(fit, AIC),</span>
+<span id="cb26-6"><a aria-hidden="true" href="#cb26-6" tabindex="-1"></a>         <span class="at">bic =</span> <span class="fu">map_dbl</span>(fit, BIC)) <span class="sc">|&gt;</span></span>
+<span id="cb26-7"><a aria-hidden="true" href="#cb26-7" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>fit)</span>
+<span id="cb26-8"><a aria-hidden="true" href="#cb26-8" tabindex="-1"></a>ic <span class="sc">|&gt;</span> <span class="fu">arrange</span>(aic) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 5 × 4
+#&gt;       p     q   aic   bic
+#&gt;   &lt;int&gt; &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;
+#&gt; 1     1     1 1337. 1354.
+#&gt; 2     3     3 1338. 1371.
+#&gt; 3     3     0 1339. 1360.
+#&gt; 4     1     2 1339. 1360.
+#&gt; 5     2     1 1339. 1360.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a aria-hidden="true" href="#cb28-1" tabindex="-1"></a>ic <span class="sc">|&gt;</span> <span class="fu">arrange</span>(bic) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 5 × 4
+#&gt;       p     q   aic   bic
+#&gt;   &lt;int&gt; &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;
+#&gt; 1     1     1 1337. 1354.
+#&gt; 2     2     0 1340. 1357.
+#&gt; 3     3     0 1339. 1360.
+#&gt; 4     1     2 1339. 1360.
+#&gt; 5     2     1 1339. 1360.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a aria-hidden="true" href="#cb30-1" tabindex="-1"></a><span class="co"># BIC は AIC より小さいモデルを選びやすい.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="診断-残差は白色ノイズか">
+<h3 class="unnumbered anchored" data-anchor-id="診断-残差は白色ノイズか">2.3 診断: 残差は白色ノイズか</h3>
+<p>LN 第3章 図3.3 (fig-diag-sim) と同じ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a aria-hidden="true" href="#cb31-1" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_11)</span>
+<span id="cb31-2"><a aria-hidden="true" href="#cb31-2" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(res, <span class="at">title =</span> <span class="st">"ARMA(1,1) の残差"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-12-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a aria-hidden="true" href="#cb32-1" tabindex="-1"></a><span class="co"># Ljung–Box 検定. 推定したパラメータの数 (p + q) を fitdf で差し引く</span></span>
+<span id="cb32-2"><a aria-hidden="true" href="#cb32-2" tabindex="-1"></a><span class="fu">Box.test</span>(res, <span class="at">lag =</span> <span class="dv">10</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  Box-Ljung test
+#&gt; 
+#&gt; data:  res
+#&gt; X-squared = 4.3177, df = 8, p-value = 0.8274</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a aria-hidden="true" href="#cb34-1" tabindex="-1"></a><span class="fu">tsdiag</span>(fit_11)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-12-2.png" width="770"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="係数を-0-に固定して推定する-有意でない係数を除く">
+<h3 class="unnumbered anchored" data-anchor-id="係数を-0-に固定して推定する-有意でない係数を除く">2.4 係数を 0 に固定して推定する (有意でない係数を除く)</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a aria-hidden="true" href="#cb35-1" tabindex="-1"></a>fit_22 <span class="ot">&lt;-</span> <span class="fu">arima</span>(x_arma, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">2</span>))</span>
+<span id="cb35-2"><a aria-hidden="true" href="#cb35-2" tabindex="-1"></a>fit_22</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt; Call:
+#&gt; arima(x = x_arma, order = c(2, 0, 2))
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1     ar2     ma1      ma2  intercept
+#&gt;       0.1966  0.4958  0.2678  -0.2140    -0.1086
+#&gt; s.e.  5.2550  4.2047  5.2303   1.6906     0.1390
+#&gt; 
+#&gt; sigma^2 estimated as 0.8348:  log likelihood = -664.61,  aic = 1341.22</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a aria-hidden="true" href="#cb37-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sqrt</span>(<span class="fu">diag</span>(fit_22<span class="sc">$</span>var.coef)), <span class="dv">2</span>)   <span class="co"># 標準誤差: 過大なモデルでは ARMA(1,1) より大きくなる (LN 第3章)</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;       ar1       ar2       ma1       ma2 intercept 
+#&gt;      5.26      4.20      5.23      1.69      0.14</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a aria-hidden="true" href="#cb39-1" tabindex="-1"></a><span class="co"># 例: ar2 と ma2 を 0 に固定 (NA は推定する係数, 順序は ar1, ar2, ma1, ma2, intercept)</span></span>
+<span id="cb39-2"><a aria-hidden="true" href="#cb39-2" tabindex="-1"></a><span class="fu">arima</span>(x_arma, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">2</span>), <span class="at">fixed =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">0</span>, <span class="cn">NA</span>, <span class="dv">0</span>, <span class="cn">NA</span>), <span class="at">transform.pars =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt; Call:
+#&gt; arima(x = x_arma, order = c(2, 0, 2), transform.pars = FALSE, fixed = c(NA, 
+#&gt;     0, NA, 0, NA))
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1  ar2      ma1  ma2  intercept
+#&gt;       0.8085    0  -0.3447    0    -0.1085
+#&gt; s.e.  0.0413    0   0.0649    0     0.1388
+#&gt; 
+#&gt; sigma^2 estimated as 0.8349:  log likelihood = -664.61,  aic = 1337.22</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a aria-hidden="true" href="#cb41-1" tabindex="-1"></a><span class="co"># Ljung–Box 検定の fitdf には, 固定した係数を除き, 実際に推定した係数の数 (ここでは ar1, ma1 の 2) を使う.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="予測">
+<h3 class="unnumbered anchored" data-anchor-id="予測">2.5 予測</h3>
+<p>予測には forecast パッケージを使う. 予測に使うモデルは, 同じパッケージの Arima() で推定し直す. Arima() は内部で arima() を呼んでおり, 推定値は arima() と同じ. そのうえで次の点が便利:</p>
+<ul>
+<li><p>推定結果を forecast() にそのまま渡せる (予測値と 80%, 95% の予測区間. autoplot() で図にできる)</p></li>
+<li><p>平均の代わりにドリフト (include.drift = TRUE) や, Box–Cox 変換 (lambda) を指定できる</p></li>
+<li><p>推定したモデルを, 係数を変えずに新しいデータに当てはめ直せる (model 引数. 予測の評価に使う)</p></li>
+</ul>
+<ol start="3" type="1">
+<li>以降の実データの分析でも Arima() と auto.arima() (どちらも forecast パッケージ) を使う.</li>
+</ol>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a aria-hidden="true" href="#cb42-1" tabindex="-1"></a>fit_11f <span class="ot">&lt;-</span> <span class="fu">Arima</span>(x_arma, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb42-2"><a aria-hidden="true" href="#cb42-2" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">arima =</span> <span class="fu">coef</span>(fit_11), <span class="at">Arima =</span> <span class="fu">coef</span>(fit_11f))   <span class="co"># 推定値は同じ</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;             ar1        ma1  intercept
+#&gt; arima 0.8084721 -0.3447207 -0.1089588
+#&gt; Arima 0.8084721 -0.3447207 -0.1089588</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a aria-hidden="true" href="#cb44-1" tabindex="-1"></a><span class="co"># 参考: stats の predict() でも予測できる (予測値 pred と標準誤差 se だけを返す)</span></span>
+<span id="cb44-2"><a aria-hidden="true" href="#cb44-2" tabindex="-1"></a><span class="fu">predict</span>(fit_11, <span class="at">n.ahead =</span> <span class="dv">3</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; $pred
+#&gt; Time Series:
+#&gt; Start = 501 
+#&gt; End = 503 
+#&gt; Frequency = 1 
+#&gt; [1] -1.3750069 -1.1325235 -0.9364823
+#&gt; 
+#&gt; $se
+#&gt; Time Series:
+#&gt; Start = 501 
+#&gt; End = 503 
+#&gt; Frequency = 1 
+#&gt; [1] 0.9137033 1.0071752 1.0638419</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a aria-hidden="true" href="#cb46-1" tabindex="-1"></a><span class="co"># LN 第3章 図3.4 (fig-forecast-sim) と同じ</span></span>
+<span id="cb46-2"><a aria-hidden="true" href="#cb46-2" tabindex="-1"></a>fc <span class="ot">&lt;-</span> <span class="fu">forecast</span>(fit_11f, <span class="at">h =</span> <span class="dv">20</span>)</span>
+<span id="cb46-3"><a aria-hidden="true" href="#cb46-3" tabindex="-1"></a><span class="fu">autoplot</span>(fc, <span class="at">include =</span> <span class="dv">100</span>) <span class="sc">+</span> <span class="fu">theme_fts</span>() <span class="sc">+</span></span>
+<span id="cb46-4"><a aria-hidden="true" href="#cb46-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"ARMA(1,1) の予測 (網掛けは 80%, 95% 予測区間)"</span>, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-14-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a aria-hidden="true" href="#cb47-1" tabindex="-1"></a><span class="co"># 予測は先に行くほど平均に戻り, 予測区間は一定の幅に近づく (定常過程の性質).</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="自動選択-forecastauto.arima">
+<h3 class="unnumbered anchored" data-anchor-id="自動選択-forecastauto.arima">2.6 自動選択 (forecast::auto.arima)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a aria-hidden="true" href="#cb48-1" tabindex="-1"></a><span class="fu">auto.arima</span>() は差分をとるか (d) も単位根検定で自動的に決める.</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<p>定常だと分かっている系列では d = 0 を指定する (指定しないと, 誤って差分をとることがある).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a aria-hidden="true" href="#cb49-1" tabindex="-1"></a><span class="fu">auto.arima</span>(x_arma, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Series: x_arma 
+#&gt; ARIMA(1,0,1) with zero mean 
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1      ma1
+#&gt;       0.8119  -0.3472
+#&gt; s.e.  0.0408   0.0646
+#&gt; 
+#&gt; sigma^2 = 0.8392:  log likelihood = -664.91
+#&gt; AIC=1335.83   AICc=1335.87   BIC=1348.47</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section class="level2 unnumbered" id="実データ-日本の鉱工業生産-前年同月比-に-arma-を当てはめる">
+<h2 class="unnumbered anchored" data-anchor-id="実データ-日本の鉱工業生産-前年同月比-に-arma-を当てはめる">3. 実データ: 日本の鉱工業生産 (前年同月比) に ARMA を当てはめる</h2>
+<section class="level3 unnumbered" id="データの準備">
+<h3 class="unnumbered anchored" data-anchor-id="データの準備">3.1 データの準備</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a aria-hidden="true" href="#cb51-1" tabindex="-1"></a>jm <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"jp_macro_monthly"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a aria-hidden="true" href="#cb51-2" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb51-3"><a aria-hidden="true" href="#cb51-3" tabindex="-1"></a>  <span class="fu">drop_na</span>(ip_yoy)</span>
+<span id="cb51-4"><a aria-hidden="true" href="#cb51-4" tabindex="-1"></a>ip <span class="ot">&lt;-</span> <span class="fu">to_ts_monthly</span>(jm, <span class="st">"ip_yoy"</span>)      <span class="co"># 製造業の生産指数, 前年同月比 (%)</span></span>
+<span id="cb51-5"><a aria-hidden="true" href="#cb51-5" tabindex="-1"></a><span class="co"># LN 第3章 図3.5 (fig-ip) と同じ</span></span>
+<span id="cb51-6"><a aria-hidden="true" href="#cb51-6" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(ip, <span class="at">date =</span> jm<span class="sc">$</span>date, <span class="at">lag_max =</span> <span class="dv">36</span>, <span class="at">title =</span> <span class="st">"日本の鉱工業生産 (製造業) 前年同月比 (%)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-16-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a aria-hidden="true" href="#cb52-1" tabindex="-1"></a><span class="co"># ACF はゆっくり減衰, PACF はラグ 1〜2 で大きい → AR(1)〜AR(2), ARMA(1,1) が候補.</span></span>
+<span id="cb52-2"><a aria-hidden="true" href="#cb52-2" tabindex="-1"></a><span class="co"># 注: 前年同月比は 12 か月の変化なので, ラグ 12 前後に MA 的な構造が出やすい.</span></span>
+<span id="cb52-3"><a aria-hidden="true" href="#cb52-3" tabindex="-1"></a>TSA<span class="sc">::</span><span class="fu">eacf</span>(ip, <span class="at">ar.max =</span> <span class="dv">5</span>, <span class="at">ma.max =</span> <span class="dv">6</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; AR/MA
+#&gt;   0 1 2 3 4 5 6
+#&gt; 0 x x x x x x x
+#&gt; 1 x x x x x x x
+#&gt; 2 x o o o o o o
+#&gt; 3 x x o o o o o
+#&gt; 4 x o o o o o o
+#&gt; 5 x o o x o o o</code></pre>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="推定と比較">
+<h3 class="unnumbered anchored" data-anchor-id="推定と比較">3.2 推定と比較</h3>
+<p>LN 第3章 表3.4 (tbl-ip-ic) と同じ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a aria-hidden="true" href="#cb54-1" tabindex="-1"></a>fit_ip_ar2  <span class="ot">&lt;-</span> <span class="fu">Arima</span>(ip, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">0</span>))</span>
+<span id="cb54-2"><a aria-hidden="true" href="#cb54-2" tabindex="-1"></a>fit_ip_arma <span class="ot">&lt;-</span> <span class="fu">Arima</span>(ip, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb54-3"><a aria-hidden="true" href="#cb54-3" tabindex="-1"></a>fit_ip_auto <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(ip, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb54-4"><a aria-hidden="true" href="#cb54-4" tabindex="-1"></a>fit_ip_ar2; fit_ip_arma; fit_ip_auto</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Series: ip 
+#&gt; ARIMA(2,0,0) with non-zero mean 
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1      ar2    mean
+#&gt;       1.0755  -0.1806  0.0337
+#&gt; s.e.  0.0469   0.0469  1.2923
+#&gt; 
+#&gt; sigma^2 = 8.412:  log likelihood = -1089.8
+#&gt; AIC=2187.6   AICc=2187.69   BIC=2203.94</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Series: ip 
+#&gt; ARIMA(1,0,1) with non-zero mean 
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1     ma1    mean
+#&gt;       0.8859  0.1528  0.0402
+#&gt; s.e.  0.0234  0.0454  1.3753
+#&gt; 
+#&gt; sigma^2 = 8.48:  log likelihood = -1091.55
+#&gt; AIC=2191.1   AICc=2191.19   BIC=2207.43</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Series: ip 
+#&gt; ARIMA(2,0,1) with zero mean 
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1      ar2      ma1
+#&gt;       1.8661  -0.8962  -0.8941
+#&gt; s.e.  0.0353   0.0298   0.0594
+#&gt; 
+#&gt; sigma^2 = 7.918:  log likelihood = -1076.71
+#&gt; AIC=2161.42   AICc=2161.51   BIC=2177.76</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a aria-hidden="true" href="#cb58-1" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">model =</span> <span class="fu">c</span>(<span class="st">"AR(2)"</span>, <span class="st">"ARMA(1,1)"</span>, <span class="st">"auto.arima"</span>),</span>
+<span id="cb58-2"><a aria-hidden="true" href="#cb58-2" tabindex="-1"></a>       <span class="at">aic =</span> <span class="fu">c</span>(<span class="fu">AIC</span>(fit_ip_ar2), <span class="fu">AIC</span>(fit_ip_arma), <span class="fu">AIC</span>(fit_ip_auto)),</span>
+<span id="cb58-3"><a aria-hidden="true" href="#cb58-3" tabindex="-1"></a>       <span class="at">bic =</span> <span class="fu">c</span>(<span class="fu">BIC</span>(fit_ip_ar2), <span class="fu">BIC</span>(fit_ip_arma), <span class="fu">BIC</span>(fit_ip_auto)))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; # A tibble: 3 × 3
+#&gt;   model        aic   bic
+#&gt;   &lt;chr&gt;      &lt;dbl&gt; &lt;dbl&gt;
+#&gt; 1 AR(2)      2188. 2204.
+#&gt; 2 ARMA(1,1)  2191. 2207.
+#&gt; 3 auto.arima 2161. 2178.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a aria-hidden="true" href="#cb60-1" tabindex="-1"></a><span class="co"># AIC・BIC では auto.arima の選んだ ARMA(2,1) が最もよい. EACF の示す候補とも合う.</span></span>
+<span id="cb60-2"><a aria-hidden="true" href="#cb60-2" tabindex="-1"></a><span class="co"># ただし AR の根が 1 に近く (持続性が強い), 推定値の解釈には注意が要る.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="診断">
+<h3 class="unnumbered anchored" data-anchor-id="診断">3.3 診断</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a aria-hidden="true" href="#cb61-1" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(<span class="fu">residuals</span>(fit_ip_ar2), <span class="at">title =</span> <span class="st">"AR(2) の残差"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-18-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a aria-hidden="true" href="#cb62-1" tabindex="-1"></a><span class="fu">Box.test</span>(<span class="fu">residuals</span>(fit_ip_ar2), <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  Box-Ljung test
+#&gt; 
+#&gt; data:  residuals(fit_ip_ar2)
+#&gt; X-squared = 106.37, df = 22, p-value = 4.881e-13</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a aria-hidden="true" href="#cb64-1" tabindex="-1"></a><span class="co"># LN 第3章 図3.6 (fig-ip-res) と同じ: auto.arima が選んだモデルの残差</span></span>
+<span id="cb64-2"><a aria-hidden="true" href="#cb64-2" tabindex="-1"></a>model_name <span class="ot">&lt;-</span> <span class="cf">function</span>(f) <span class="fu">paste0</span>(<span class="st">"ARMA("</span>, f<span class="sc">$</span>arma[<span class="dv">1</span>], <span class="st">", "</span>, f<span class="sc">$</span>arma[<span class="dv">2</span>], <span class="st">")"</span>)</span>
+<span id="cb64-3"><a aria-hidden="true" href="#cb64-3" tabindex="-1"></a><span class="fu">model_name</span>(fit_ip_auto)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] "ARMA(2, 1)"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a aria-hidden="true" href="#cb66-1" tabindex="-1"></a>res_ip <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_ip_auto)</span>
+<span id="cb66-2"><a aria-hidden="true" href="#cb66-2" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(res_ip, <span class="at">date =</span> jm<span class="sc">$</span>date, <span class="at">lag_max =</span> <span class="dv">36</span>, <span class="at">title =</span> <span class="fu">paste</span>(<span class="fu">model_name</span>(fit_ip_auto), <span class="st">"の残差"</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-18-2.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a aria-hidden="true" href="#cb67-1" tabindex="-1"></a><span class="fu">Box.test</span>(res_ip, <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="fu">sum</span>(fit_ip_auto<span class="sc">$</span>arma[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  Box-Ljung test
+#&gt; 
+#&gt; data:  res_ip
+#&gt; X-squared = 97.09, df = 21, p-value = 9.402e-12</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a aria-hidden="true" href="#cb69-1" tabindex="-1"></a><span class="fu">acf</span>(res_ip, <span class="at">lag.max =</span> <span class="dv">12</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>acf[<span class="dv">13</span>]   <span class="co"># ラグ 12 の自己相関 (大きな負の値)</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; [1] -0.3610622</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a aria-hidden="true" href="#cb71-1" tabindex="-1"></a><span class="co"># ラグ 12 に残る負の自己相関は, 前年同月比という変換に由来する</span></span>
+<span id="cb71-2"><a aria-hidden="true" href="#cb71-2" tabindex="-1"></a><span class="co"># (12 か月前のショックが, 今月の前年同月比から差し引かれる).</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="季節-arma-ラグ-12-の-ma-項を加える">
+<h3 class="unnumbered anchored" data-anchor-id="季節-arma-ラグ-12-の-ma-項を加える">3.4 季節 ARMA: ラグ 12 の MA 項を加える</h3>
+<p>LN 第3章 (ip-sarma) と同じ. 季節性の扱いは第3日の SARIMA で詳しく学ぶ</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a aria-hidden="true" href="#cb72-1" tabindex="-1"></a>fit_ip_s <span class="ot">&lt;-</span> <span class="fu">Arima</span>(ip, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">seasonal =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">period =</span> <span class="dv">12</span>))</span>
+<span id="cb72-2"><a aria-hidden="true" href="#cb72-2" tabindex="-1"></a>fit_ip_s</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; Series: ip 
+#&gt; ARIMA(2,0,1)(0,0,1)[12] with non-zero mean 
+#&gt; 
+#&gt; Coefficients:
+#&gt;          ar1     ar2     ma1     sma1    mean
+#&gt;       0.0147  0.8368  0.8778  -0.8143  0.0085
+#&gt; s.e.  0.0629  0.0577  0.0645   0.0319  0.2910
+#&gt; 
+#&gt; sigma^2 = 5.553:  log likelihood = -1003.68
+#&gt; AIC=2019.36   AICc=2019.55   BIC=2043.86</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a aria-hidden="true" href="#cb74-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">AIC =</span> <span class="fu">AIC</span>(fit_ip_s),</span>
+<span id="cb74-2"><a aria-hidden="true" href="#cb74-2" tabindex="-1"></a>  <span class="at">LB_p =</span> <span class="fu">Box.test</span>(<span class="fu">residuals</span>(fit_ip_s), <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>, <span class="at">fitdf =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;          AIC         LB_p 
+#&gt; 2019.3559565    0.1154719</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a aria-hidden="true" href="#cb76-1" tabindex="-1"></a><span class="co"># AIC が下がり, 残差の Ljung–Box 検定でも自己相関なしを棄却しにくくなる.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="level3 unnumbered" id="予測-1">
+<h3 class="unnumbered anchored" data-anchor-id="予測-1">3.5 予測</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a aria-hidden="true" href="#cb77-1" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">forecast</span>(fit_ip_ar2, <span class="at">h =</span> <span class="dv">12</span>), <span class="at">include =</span> <span class="dv">60</span>) <span class="sc">+</span> <span class="fu">theme_fts</span>() <span class="sc">+</span></span>
+<span id="cb77-2"><a aria-hidden="true" href="#cb77-2" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"鉱工業生産 (前年同月比) の 12 か月先予測: AR(2)"</span>, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"%"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-20-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level3 unnumbered" id="参考-株価の収益率は-arma-の例としては不向き">
+<h3 class="unnumbered anchored" data-anchor-id="参考-株価の収益率は-arma-の例としては不向き">3.6 参考: 株価の収益率は ARMA の例としては不向き</h3>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a aria-hidden="true" href="#cb78-1" tabindex="-1"></a>nk_m <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"nikkei225_daily"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb78-2"><a aria-hidden="true" href="#cb78-2" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb78-3"><a aria-hidden="true" href="#cb78-3" tabindex="-1"></a>  <span class="fu">to_monthly_last</span>() <span class="sc">|&gt;</span></span>
+<span id="cb78-4"><a aria-hidden="true" href="#cb78-4" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ret =</span> <span class="fu">log_return</span>(close)) <span class="sc">|&gt;</span></span>
+<span id="cb78-5"><a aria-hidden="true" href="#cb78-5" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb78-6"><a aria-hidden="true" href="#cb78-6" tabindex="-1"></a><span class="fu">plot_ts_acf</span>(nk_m<span class="sc">$</span>ret, <span class="at">date =</span> nk_m<span class="sc">$</span>date, <span class="at">title =</span> <span class="st">"日経平均の月次収益率 (%)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img class="img-fluid quarto-figure quarto-figure-center figure-img" src="arma_files/figure-html/unnamed-chunk-21-1.png" width="770"/></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a aria-hidden="true" href="#cb79-1" tabindex="-1"></a><span class="fu">Box.test</span>(nk_m<span class="sc">$</span>ret, <span class="at">lag =</span> <span class="dv">6</span>, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>)      <span class="co"># 自己相関なしを棄却できない</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt; 
+#&gt;  Box-Ljung test
+#&gt; 
+#&gt; data:  nk_m$ret
+#&gt; X-squared = 5.1001, df = 6, p-value = 0.531</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a aria-hidden="true" href="#cb81-1" tabindex="-1"></a><span class="co"># LN 第3章 (nk-arma) と同じ</span></span>
+<span id="cb81-2"><a aria-hidden="true" href="#cb81-2" tabindex="-1"></a>fit_nk_aic <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(nk_m<span class="sc">$</span>ret, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>)              <span class="co"># AICc (auto.arima の既定): ARMA(2,3)</span></span>
+<span id="cb81-3"><a aria-hidden="true" href="#cb81-3" tabindex="-1"></a>fit_nk_bic <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(nk_m<span class="sc">$</span>ret, <span class="at">d =</span> <span class="dv">0</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>, <span class="at">ic =</span> <span class="st">"bic"</span>)  <span class="co"># BIC: ARMA(0,0) = 白色ノイズ</span></span>
+<span id="cb81-4"><a aria-hidden="true" href="#cb81-4" tabindex="-1"></a><span class="fu">c</span>(AICc基準 <span class="ot">=</span> <span class="fu">model_name</span>(fit_nk_aic), BIC基準 <span class="ot">=</span> <span class="fu">model_name</span>(fit_nk_bic))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;     AICc基準      BIC基準 
+#&gt; "ARMA(2, 3)" "ARMA(0, 0)"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a aria-hidden="true" href="#cb83-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(fit_nk_aic), <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#&gt;   ar1   ar2   ma1   ma2   ma3 
+#&gt;  0.79 -0.76 -0.75  0.73  0.09</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a aria-hidden="true" href="#cb85-1" tabindex="-1"></a><span class="co"># AICc で選ばれた ARMA(2,3) は, AR と MA の係数がほぼ打ち消し合っている (過剰適合).</span></span>
+<span id="cb85-2"><a aria-hidden="true" href="#cb85-2" tabindex="-1"></a><span class="co"># 収益率の自己相関は小さく, 罰則の強い BIC では白色ノイズが選ばれる.</span></span>
+<span id="cb85-3"><a aria-hidden="true" href="#cb85-3" tabindex="-1"></a><span class="co"># 収益率の「平均」はほとんど予測できない (効率的市場仮説と整合的).</span></span>
+<span id="cb85-4"><a aria-hidden="true" href="#cb85-4" tabindex="-1"></a><span class="co"># 一方で, 収益率の「大きさ」には予測可能性がある → 第4日 GARCH.</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section class="level2 unnumbered" id="自分で試す">
+<h2 class="unnumbered anchored" data-anchor-id="自分で試す">4. 自分で試す</h2>
+<ol type="1">
+<li><ol type="1">
+<li>の phi_cy を (0.5, -0.9) や (1.5, -0.7) に変えて, ACF の振動の周期が式と合うか確かめる.</li>
+</ol></li>
+</ol>
+<p>また (1.2, 0.3) のように定常でない値を入れると arima.sim はどうなるか.</p>
+<ol start="2" type="1">
+<li><p>n を 100 にして 2.2 の次数選択をやり直す. 真の次数 (1,1) が選ばれる回数はどう変わるか.</p></li>
+<li><ol start="3" type="1">
+<li>で米国の鉱工業生産の前月比 (us_macro_monthly の indpro から計算) に ARMA を当てはめる:</li>
+</ol></li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a aria-hidden="true" href="#cb86-1" tabindex="-1"></a>um <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"us_macro_monthly"</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">g =</span> <span class="fu">log_return</span>(indpro)) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(g)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+<ol start="4" type="1">
+<li><ol start="3" type="1">
+<li>の推定期間を 2008 年以前と以後に分けると, 係数は安定しているか.</li>
+</ol></li>
+</ol>
+</section>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/thayashikbs\.github\.io\/FTS\/lab\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+<div class="nav-page nav-page-previous">
+<a aria-label="定常性と自己相関関数 (ACF), ノイズの検定" class="pagination-link" href="../s01/stationarity.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">定常性と自己相関関数 (ACF), ノイズの検定</span>
+</a>
+</div>
+
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>

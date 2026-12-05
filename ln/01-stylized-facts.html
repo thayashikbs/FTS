@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>1  金融時系列データの特徴 – 金融時系列解析 レクチャーノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta content="./" name="quarto:offset"/>
+<link href="./02-stationarity.html" rel="next"/>
+<link href="./index.html" rel="prev"/>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="ln.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar floating quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./01-stylized-facts.html"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+<button aria-label="サーチ" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="ウェブサイト" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" id="quarto-sidebar">
+<div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="./">金融時系列解析 レクチャーノート</a>
+<div class="sidebar-tools-main">
+<a aria-label="R 演習 (スクリプトの実行結果)" class="quarto-navigation-tool px-1" href="./../lab/index.html" title="R 演習 (スクリプトの実行結果)"><i class="bi bi-code-square"></i></a>
+</div>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="サーチ"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第I部 一変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="./01-stylized-facts.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./02-stationarity.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./03-arma.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">時系列回帰</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">長期記憶と非線形モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第II部 多変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">VAR モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">共和分と誤差修正モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">多変量 GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第III部 状態空間モデルと新しい手法</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">状態空間モデル (1): 考え方とカルマンフィルター</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">状態空間モデル (2): 応用</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">生成モデルと時系列基盤モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./references.html">
+<span class="menu-text">参考文献</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">スペクトル解析</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">高頻度データ</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./a3-math-prelim.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">数学的準備</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav aria-labelledby="toc-title" class="toc-active" id="TOC" role="doc-toc">
+<h2 id="toc-title">目次</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#sec-what-is-tsa" href="#sec-what-is-tsa" id="toc-sec-what-is-tsa"><span class="header-section-number">1.1</span> 時系列解析とは</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-returns" href="#sec-returns" id="toc-sec-returns"><span class="header-section-number">1.2</span> 価格と収益率</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-facts" href="#sec-facts" id="toc-sec-facts"><span class="header-section-number">1.3</span> 金融時系列の stylized facts</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#自己相関がない" href="#自己相関がない" id="toc-自己相関がない"><span class="header-section-number">1.3.1</span> 自己相関がない</a></li>
+<li><a class="nav-link" data-scroll-target="#裾が厚い" href="#裾が厚い" id="toc-裾が厚い"><span class="header-section-number">1.3.2</span> 裾が厚い</a></li>
+<li><a class="nav-link" data-scroll-target="#ボラティリティクラスタリング" href="#ボラティリティクラスタリング" id="toc-ボラティリティクラスタリング"><span class="header-section-number">1.3.3</span> ボラティリティ・クラスタリング</a></li>
+<li><a class="nav-link" data-scroll-target="#絶対収益率の自己相関の緩やかな減衰" href="#絶対収益率の自己相関の緩やかな減衰" id="toc-絶対収益率の自己相関の緩やかな減衰"><span class="header-section-number">1.3.4</span> 絶対収益率の自己相関の緩やかな減衰</a></li>
+<li><a class="nav-link" data-scroll-target="#集計正規性" href="#集計正規性" id="toc-集計正規性"><span class="header-section-number">1.3.5</span> 集計正規性</a></li>
+<li><a class="nav-link" data-scroll-target="#レバレッジ効果" href="#レバレッジ効果" id="toc-レバレッジ効果"><span class="header-section-number">1.3.6</span> レバレッジ効果</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-r-ts" href="#sec-r-ts" id="toc-sec-r-ts"><span class="header-section-number">1.4</span> R で時系列データを扱う</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-tsa-ai" href="#sec-tsa-ai" id="toc-sec-tsa-ai"><span class="header-section-number">1.5</span> 時系列解析と AI・機械学習</a></li>
+<li><a class="nav-link" data-scroll-target="#確認問題" href="#確認問題" id="toc-確認問題">確認問題</a></li>
+<li><a class="nav-link" data-scroll-target="#この章の-r-演習" href="#この章の-r-演習" id="toc-この章の-r-演習">この章の R 演習</a></li>
+<li><a class="nav-link" data-scroll-target="#参考書の対応箇所" href="#参考書の対応箇所" id="toc-参考書の対応箇所">参考書の対応箇所</a></li>
+</ul>
+</nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header"><nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./01-stylized-facts.html"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-stylized-facts"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<p>この章では, 時系列解析とは何をするものかを確認したうえで, 株価や為替レートなどの金融時系列データに共通して見られる性質 (<strong>stylized facts</strong>, 定型化された事実) を, 実際のデータで確かめる。ここで見る性質は, 以後の章で学ぶモデル (ARMA, GARCH, 状態空間モデルなど) が「何を説明しようとしているのか」の出発点になる。</p>
+<section class="level2" data-number="1.1" id="sec-what-is-tsa">
+<h2 class="anchored" data-anchor-id="sec-what-is-tsa" data-number="1.1"><span class="header-section-number">1.1</span> 時系列解析とは</h2>
+<p><strong>時系列データ</strong>とは, 同じ対象を時間の順に観測して並べたデータである。日経平均株価の毎日の終値, 毎月の消費者物価指数, 四半期ごとの GDP などがその例である。</p>
+<p>通常の統計学では, データの1つ1つの観測値は互いに独立である (例えば, 無作為に選んだ別々の人の身長) と考えることが多い。これに対して時系列データでは, 今日の値は昨日の値と関係している。この<strong>時間方向の依存関係</strong>を調べ, 利用するのが時系列解析である。時系列解析の目的は, 大きく次の3つにまとめられる。</p>
+<ol type="1">
+<li><strong>現象の理解</strong>: データがどのような仕組みで生み出されているのかを理解する (例: 株価の変動の大きさは, どのくらい持続するのか)。</li>
+<li><strong>パターンの抽出</strong>: トレンド, 季節性, 周期, 構造変化などを見つける。</li>
+<li><strong>予測と意思決定</strong>: 将来の値やその不確実性を予測し, リスク管理や投資判断に使う。</li>
+</ol>
+<p>これらの目的のために, データを生み出す仕組みを数式で表したものを<strong>時系列モデル</strong>と呼ぶ。時系列解析の標準的な手順は, (i) データを図で眺める, (ii) 候補となるモデルを選ぶ (同定), (iii) パラメータを推定する, (iv) モデルがデータに合っているかを確かめる (診断), (v) 予測や解釈に使う, という流れである。本ノートの各章も, おおむねこの順に進む。</p>
+<p>時系列モデルは, データの特徴をすべて再現する必要はない。分析の目的にとって重要な特徴 (例えば, 次節で見る stylized facts のうちのいくつか) に焦点を絞り, その特徴を再現できるモデルを作る。モデルが特徴を再現できているかは, 理論的な計算 (平均, 自己相関など) と, モデルから人工データを生成するシミュレーションの両方で確かめる。本ノートでシミュレーションを多用するのは, このためである。候補となるモデルは無数にあるが, 実際に使われるモデルには次のような性質が求められる。</p>
+<ul>
+<li><strong>記述力</strong>: 対象のデータの重要な特徴を表現できる。</li>
+<li><strong>解釈のしやすさ</strong>: パラメータの意味が分かり, 結果を言葉で説明できる。</li>
+<li><strong>推定・計算のしやすさ</strong>: パラメータを安定して推定でき, 計算の負担が小さい。</li>
+<li><strong>頑健さ</strong>: データの期間を少し変えても, 結果が大きく変わらない。</li>
+<li><strong>予測の精度</strong>: 学習に使っていない期間のデータをよく予測できる。</li>
+</ul>
+<p>これらの性質は互いに両立しないことも多く (例えば, 記述力を高めるためにパラメータを増やすと, 推定が不安定になりやすい), どこで折り合いをつけるかが分析者の判断になる。本ノートでは, 1変量の線形・定常なモデル (第2〜5章) から出発し, そこから外れる特徴を表すために, 非線形・非定常なモデル (第5, 7, 8章), 多変量のモデル (第9〜11章), 外部の変数を含むモデル (第6章), 状態空間モデル (第12・13章) へと進む。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-1-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 金融時系列の分析が難しい理由
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-1-contents callout-collapse collapse" id="callout-1">
+<div class="callout-body-container callout-body">
+<p>金融時系列の分析には, 自然科学の実験データにはない難しさがある。</p>
+<ul>
+<li><strong>観測できるのは1本の系列だけ</strong>: 確率過程の立場から見ると, 観測された時系列はその過程の実現値 (<strong>サンプルパス</strong>) の1本にすぎない。同じ条件で実験を繰り返すことはできない (第2章 <a class="quarto-xref" href="02-stationarity.html#sec-why-stationarity"><span>§ 2.1</span></a>)。</li>
+<li><strong>再現性が乏しい</strong>: 経済や市場の状態 (金融政策, 規制, 市場の参加者や取引の仕組み) は時間とともに変わる。ある期間に見られた規則性が, 別の期間にも成り立つとは限らない。</li>
+<li><strong>観測の期間と頻度への依存</strong>: 同じ資産の収益率でも, データの期間 (例: 2020年のコロナ・ショックの前と後) や観測の頻度 (日次, 週次, 月次, 5分ごと) によって, 現れる特徴が異なる (<a class="quarto-xref" href="#sec-facts"><span>§ 1.3</span></a> の集計正規性を参照)。</li>
+<li><strong>市場の参加者がデータから学ぶ</strong>: 市場の参加者は過去のデータを見て行動を変える。予測できるパターンが知られると, それを利用する取引によってパターン自体が消えてしまうことがある。</li>
+</ul>
+<p>それでも, 長い期間と多くの市場で安定して観察される規則性 (stylized facts) があり, それをモデルで表すことが将来の予測やリスク管理の出発点になる。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level2" data-number="1.2" id="sec-returns">
+<h2 class="anchored" data-anchor-id="sec-returns" data-number="1.2"><span class="header-section-number">1.2</span> 価格と収益率</h2>
+<p>金融時系列の分析では, 価格そのものよりも<strong>収益率</strong> (リターン) を分析の対象にすることが多い。時点 <span class="math inline">\(t\)</span> の価格を <span class="math inline">\(P_t\)</span> とすると,</p>
+<p><span id="eq-returns"><span class="math display">\[
+R_t = \frac{P_t - P_{t-1}}{P_{t-1}}, \qquad
+r_t = \ln P_t - \ln P_{t-1} = \ln(1 + R_t)
+\tag{1.1}\]</span></span></p>
+<p>で, <span class="math inline">\(R_t\)</span> を<strong>単純収益率</strong>, <span class="math inline">\(r_t\)</span> を<strong>対数収益率</strong>と呼ぶ。収益率が小さいとき, 両者はほぼ等しい (<span class="math inline">\(r_t \approx R_t\)</span>)。本ノートでは, 特に断らない限り対数収益率を 100 倍した % 表示の値を使う。</p>
+<p>対数収益率には, 複数期間の収益率が各期間の収益率の<strong>和</strong>になるという便利な性質がある。例えば, 5日間の対数収益率は, 毎日の対数収益率を5日分足したものに等しい。</p>
+<p>個別株の収益率を計算するときは, 配当や株式分割の影響に注意が必要である。株式分割があると, 価格は分割の比率に応じて不連続に下がるが, 株主の資産価値は変わらない。そのまま収益率を計算すると, 実際には起きていない大きな「下落」が現れてしまう。このため, 分割や配当を調整した<strong>調整後終値</strong> (adjusted close) を使うのが基本である (R の quantmod パッケージでは <code>Ad()</code> で取り出せる)。ただし, データ提供元によって調整の方法が異なったり, 調整が正しくないこともあるので, 収益率の極端な値は図で確かめるとよい。株価指数 (日経平均など) の場合, 構成銘柄の分割は指数の計算の中で調整されている。</p>
+<p>なぜ価格ではなく収益率を見るのか。<a class="quarto-xref" href="#fig-nk-price-ret">図 <span>1.1</span></a> は日経平均の終値と日次収益率である。価格は長期にわたって上がったり下がったりしており, ある時期の平均的な水準が別の時期とは大きく異なる。これに対して収益率は, 0 の周りを上下に動いている。第2章で学ぶ言葉を使えば, 価格は<strong>非定常</strong>, 収益率は (近似的に) <strong>定常</strong>である。時系列モデルの多くは定常な系列を前提にしているため, まず収益率に直してから分析するのが基本となる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nk, <span class="fu">aes</span>(date, close)) <span class="sc">+</span></span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"終値 (円)"</span>)</span>
+<span id="cb1-4"><a aria-hidden="true" href="#cb1-4" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nk, <span class="fu">aes</span>(date, ret)) <span class="sc">+</span></span>
+<span id="cb1-5"><a aria-hidden="true" href="#cb1-5" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
+<span id="cb1-6"><a aria-hidden="true" href="#cb1-6" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"収益率 (%)"</span>)</span>
+<span id="cb1-7"><a aria-hidden="true" href="#cb1-7" tabindex="-1"></a>p1 <span class="sc">/</span> p2</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-nk-price-ret">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nk-price-ret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-nk-price-ret-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nk-price-ret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.1: 日経平均株価 (上) と日次対数収益率 (下, %)。2000年1月〜2026年10月。データ: FRED (NIKKEI225)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level2" data-number="1.3" id="sec-facts">
+<h2 class="anchored" data-anchor-id="sec-facts" data-number="1.3"><span class="header-section-number">1.3</span> 金融時系列の stylized facts</h2>
+<p>株価・為替・金利などの金融資産の収益率には, 市場や時代を問わず共通して観察される統計的な性質がある。こうした性質は<strong>stylized facts</strong> (定型化された事実) と呼ばれ, <span class="citation" data-cites="mandelbrot1963">Mandelbrot (<a href="references.html#ref-mandelbrot1963" role="doc-biblioref">1963</a>)</span> や <span class="citation" data-cites="fama1965">Fama (<a href="references.html#ref-fama1965" role="doc-biblioref">1965</a>)</span> 以来, 数多くの実証研究で確かめられてきた。<span class="citation" data-cites="cont2001">Cont (<a href="references.html#ref-cont2001" role="doc-biblioref">2001</a>)</span> は, それらを次の11項目に整理している (表現は一部意訳)。</p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="tbl-cont">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cont-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 1.1: 金融資産の収益率の stylized facts <span class="citation" data-cites="cont2001">(<a href="references.html#ref-cont2001" role="doc-biblioref">Cont, 2001</a>)</span>
+</figcaption>
+<div aria-describedby="tbl-cont-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>性質</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>自己相関がない</td>
+<td>収益率そのものの自己相関は, ごく短い時間間隔 (数十分以内) を除いてほぼ 0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>裾が厚い</td>
+<td>収益率の分布は正規分布より裾が厚い (極端な値が出やすい)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>上昇と下落の非対称性</td>
+<td>大きな下落は起こるが, 同じ大きさの上昇は起こりにくい</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>集計正規性</td>
+<td>収益率を測る期間を長くする (日次→月次) と, 分布は正規分布に近づく</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>間欠性</td>
+<td>どの時間尺度でも, 収益率は不規則に大きな変動を示す</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>ボラティリティ・クラスタリング</td>
+<td>大きな変動の後には大きな変動が, 小さな変動の後には小さな変動が続きやすい</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>条件付き分布の裾の厚さ</td>
+<td>ボラティリティの変化を考慮した後でも, 分布の裾は正規分布より厚い</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>絶対収益率の自己相関の緩やかな減衰</td>
+<td><span class="math inline">\(|r_t|\)</span> の自己相関はゆっくりと減衰する</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>レバレッジ効果</td>
+<td>ボラティリティと収益率の間に負の相関がある</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>取引量とボラティリティの相関</td>
+<td>取引量が多いときはボラティリティも大きい</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>時間尺度による非対称性</td>
+<td>粗い時間尺度のボラティリティは細かい時間尺度のボラティリティを予測するが, 逆は弱い</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>以下では, このうちいくつかを日経平均とドル円の日次収益率 (2000年1月〜2026年10月) で確かめる。比較の基準として, 「もし収益率が平均 0, 同じ標準偏差の独立な正規分布に従っていたら」という人工データもシミュレーションで作る。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a>r_iid <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(nk), <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fu">sd</span>(nk<span class="sc">$</span>ret))   <span class="co"># 比較用: iid 正規の人工データ</span></span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+</div>
+<section class="level3" data-number="1.3.1" id="自己相関がない">
+<h3 class="anchored" data-anchor-id="自己相関がない" data-number="1.3.1"><span class="header-section-number">1.3.1</span> 自己相関がない</h3>
+<p>収益率そのものの自己相関は小さい。<a class="quarto-xref" href="#fig-acf-raw">図 <span>1.2</span></a> は日経平均とドル円の日次収益率の標本自己相関関数 (ACF, 第2章で定義する) である。点線は「本当は自己相関が 0 のとき, 標本の値がおおむね入るはずの範囲」を示す。ほとんどのラグで自己相関は点線の内側にあり, 大きさも 0.05 未満である。</p>
+<p>これは「過去の収益率から明日の収益率を予測するのは難しい」ということを意味しており, 市場の効率性 (予測できる収益は取引によってすぐに消える) と整合的である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" href="#cb3-1" tabindex="-1"></a><span class="fu">plot_acf</span>(nk<span class="sc">$</span>ret, <span class="at">title =</span> <span class="st">"日経平均"</span>) <span class="sc">|</span> <span class="fu">plot_acf</span>(fx<span class="sc">$</span>ret, <span class="at">title =</span> <span class="st">"ドル円"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-acf-raw">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acf-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-acf-raw-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acf-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.2: 日次収益率の標本 ACF。左: 日経平均, 右: ドル円
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="1.3.2" id="裾が厚い">
+<h3 class="anchored" data-anchor-id="裾が厚い" data-number="1.3.2"><span class="header-section-number">1.3.2</span> 裾が厚い</h3>
+<p><a class="quarto-xref" href="#fig-hist">図 <span>1.3</span></a> は日経平均の日次収益率のヒストグラムに, 同じ平均・分散の正規分布 (赤線) を重ねたものである。実際の分布は, 正規分布に比べて中心付近がとがっていて, 裾が厚い。つまり「ほとんど動かない日」と「非常に大きく動く日」が, 正規分布から予想されるよりも多い。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" href="#cb4-1" tabindex="-1"></a>p_hist <span class="ot">&lt;-</span> <span class="fu">plot_hist_normal</span>(nk<span class="sc">$</span>ret) <span class="sc">+</span> <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">8</span>, <span class="dv">8</span>))</span>
+<span id="cb4-2"><a aria-hidden="true" href="#cb4-2" tabindex="-1"></a>p_qq <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="fu">tibble</span>(<span class="at">r =</span> nk<span class="sc">$</span>ret), <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span></span>
+<span id="cb4-3"><a aria-hidden="true" href="#cb4-3" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">size =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb4-4"><a aria-hidden="true" href="#cb4-4" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">"firebrick"</span>) <span class="sc">+</span></span>
+<span id="cb4-5"><a aria-hidden="true" href="#cb4-5" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"正規分布の分位点"</span>, <span class="at">y =</span> <span class="st">"標本の分位点"</span>)</span>
+<span id="cb4-6"><a aria-hidden="true" href="#cb4-6" tabindex="-1"></a>p_hist <span class="sc">|</span> p_qq</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-hist">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-hist-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.3: 日経平均の日次収益率の分布。左: ヒストグラムと正規分布 (赤), 右: 正規 Q-Q プロット
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>裾の厚さは<strong>尖度</strong> (kurtosis) で測れる。尖度は正規分布なら 3 で, 裾が厚いほど大きくなる。<a class="quarto-xref" href="#tbl-stats">表 <span>1.2</span></a> を見ると, 日経平均の日次収益率の尖度は約 10 で, 正規分布の 3 を大きく上回る。正規性の検定 (Jarque–Bera 検定 <span class="citation" data-cites="jarquebera1987">(<a href="references.html#ref-jarquebera1987" role="doc-biblioref">Jarque &amp; Bera, 1987</a>)</span>) の p 値は 0 で, 正規分布の仮定ははっきり棄却される。</p>
+<p>なお, R のパッケージによっては, 尖度として「尖度 − 3」(<strong>超過尖度</strong>, excess kurtosis. 正規分布で 0) を返すものがある (例えば psych パッケージの <code>describe()</code>)。ソフトウェアの出力を読むときは, どちらの定義かを確かめる必要がある。本ノートの <code>summary_stats()</code> は, 正規分布で 3 になる定義を使う。また歪度 (分布の左右の偏り) が負であることは, 大きな下落が大きな上昇より起こりやすいこと (性質3) を示している。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" href="#cb5-1" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb5-2"><a aria-hidden="true" href="#cb5-2" tabindex="-1"></a>  <span class="fu">summary_stats</span>(nk<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="st">"日経平均"</span>),</span>
+<span id="cb5-3"><a aria-hidden="true" href="#cb5-3" tabindex="-1"></a>  <span class="fu">summary_stats</span>(fx<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="st">"ドル円"</span>),</span>
+<span id="cb5-4"><a aria-hidden="true" href="#cb5-4" tabindex="-1"></a>  <span class="fu">summary_stats</span>(r_iid)  <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="st">"iid 正規 (シミュレーション)"</span>)</span>
+<span id="cb5-5"><a aria-hidden="true" href="#cb5-5" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a aria-hidden="true" href="#cb5-6" tabindex="-1"></a>  <span class="fu">transmute</span>(系列, n, 平均 <span class="ot">=</span> mean, 標準偏差 <span class="ot">=</span> sd, 歪度 <span class="ot">=</span> skewness, 尖度 <span class="ot">=</span> kurtosis,</span>
+<span id="cb5-7"><a aria-hidden="true" href="#cb5-7" tabindex="-1"></a>            <span class="st">`</span><span class="at">JB 検定 p 値</span><span class="st">`</span> <span class="ot">=</span> jb_pvalue) <span class="sc">|&gt;</span></span>
+<span id="cb5-8"><a aria-hidden="true" href="#cb5-8" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-stats">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 1.2: 日次収益率の要約統計量 (2000年1月〜2026年10月)。尖度は正規分布なら 3
+</figcaption>
+<div aria-describedby="tbl-stats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 37%"/>
+<col style="width: 6%"/>
+<col style="width: 8%"/>
+<col style="width: 12%"/>
+<col style="width: 9%"/>
+<col style="width: 8%"/>
+<col style="width: 17%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">系列</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">平均</th>
+<th style="text-align: right;">標準偏差</th>
+<th style="text-align: right;">歪度</th>
+<th style="text-align: right;">尖度</th>
+<th style="text-align: right;">JB 検定 p 値</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">日経平均</td>
+<td style="text-align: right;">6570</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">1.479</td>
+<td style="text-align: right;">-0.376</td>
+<td style="text-align: right;">9.791</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ドル円</td>
+<td style="text-align: right;">6721</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.620</td>
+<td style="text-align: right;">-0.401</td>
+<td style="text-align: right;">7.307</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">iid 正規 (シミュレーション)</td>
+<td style="text-align: right;">6570</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">1.484</td>
+<td style="text-align: right;">0.029</td>
+<td style="text-align: right;">2.985</td>
+<td style="text-align: right;">0.617</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="level3" data-number="1.3.3" id="ボラティリティクラスタリング">
+<h3 class="anchored" data-anchor-id="ボラティリティクラスタリング" data-number="1.3.3"><span class="header-section-number">1.3.3</span> ボラティリティ・クラスタリング</h3>
+<p>収益率そのものには自己相関がないのに, 収益率の<strong>大きさ</strong> (2乗 <span class="math inline">\(r_t^2\)</span> や絶対値 <span class="math inline">\(|r_t|\)</span>) には強い自己相関がある (<a class="quarto-xref" href="#fig-clustering">図 <span>1.4</span></a>)。大きく動いた日の翌日は, 上がるか下がるかは分からないが, やはり大きく動きやすい。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" href="#cb6-1" tabindex="-1"></a><span class="fu">plot_acf_sq_abs</span>(nk<span class="sc">$</span>ret)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-clustering">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-clustering-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-clustering-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-clustering-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.4: 日経平均の日次収益率: 原系列・2乗・絶対値の標本 ACF
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a class="quarto-xref" href="#fig-volatility-ts">図 <span>1.5</span></a> は, 絶対収益率 <span class="math inline">\(|r_t|\)</span> を時間の順に並べたものである。2008年の世界金融危機, 2011年の東日本大震災, 2020年のコロナ・ショックなどの時期に, 大きな変動が固まって現れているのが分かる。これが<strong>ボラティリティ・クラスタリング</strong>である。一方, iid 正規の人工データ (下段) では, 大きな変動は時間的にばらばらに現れる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" href="#cb7-1" tabindex="-1"></a>d_abs <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb7-2"><a aria-hidden="true" href="#cb7-2" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">date =</span> nk<span class="sc">$</span>date, <span class="at">abs_ret =</span> <span class="fu">abs</span>(nk<span class="sc">$</span>ret), 系列 <span class="ot">=</span> <span class="st">"日経平均"</span>),</span>
+<span id="cb7-3"><a aria-hidden="true" href="#cb7-3" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">date =</span> nk<span class="sc">$</span>date, <span class="at">abs_ret =</span> <span class="fu">abs</span>(r_iid),  系列 <span class="ot">=</span> <span class="st">"iid 正規 (シミュレーション)"</span>)</span>
+<span id="cb7-4"><a aria-hidden="true" href="#cb7-4" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="fu">fct_inorder</span>(系列))</span>
+<span id="cb7-5"><a aria-hidden="true" href="#cb7-5" tabindex="-1"></a><span class="fu">ggplot</span>(d_abs, <span class="fu">aes</span>(date, abs_ret)) <span class="sc">+</span></span>
+<span id="cb7-6"><a aria-hidden="true" href="#cb7-6" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
+<span id="cb7-7"><a aria-hidden="true" href="#cb7-7" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> 系列, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb7-8"><a aria-hidden="true" href="#cb7-8" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"|収益率| (%)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-volatility-ts">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-volatility-ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-volatility-ts-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-volatility-ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.5: 絶対収益率の時系列。上: 日経平均, 下: iid 正規の人工データ (同じ標準偏差)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>「収益率は無相関だが, 独立ではない」というこの性質は, 金融時系列のモデルを考えるうえで最も重要な事実の1つである。第2章で「無相関」と「独立」の違いを正確に述べ, 第7章で, この性質を表すモデル (ARCH・GARCH モデル, <span class="citation" data-cites="engle1982">Engle (<a href="references.html#ref-engle1982" role="doc-biblioref">1982</a>)</span>) を学ぶ。</p>
+</section>
+<section class="level3" data-number="1.3.4" id="絶対収益率の自己相関の緩やかな減衰">
+<h3 class="anchored" data-anchor-id="絶対収益率の自己相関の緩やかな減衰" data-number="1.3.4"><span class="header-section-number">1.3.4</span> 絶対収益率の自己相関の緩やかな減衰</h3>
+<p><a class="quarto-xref" href="#fig-abs-long">図 <span>1.6</span></a> は, 絶対収益率の ACF を長いラグ (約1年 = 250営業日) まで描いたものである。自己相関は, ラグが大きくなってもなかなか 0 にならない。このように「遠い過去の影響が長く残る」性質は<strong>長期記憶</strong>と呼ばれ, 第8章で扱う。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" href="#cb8-1" tabindex="-1"></a><span class="fu">plot_acf</span>(<span class="fu">abs</span>(nk<span class="sc">$</span>ret), <span class="at">lag_max =</span> <span class="dv">250</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-abs-long">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-abs-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-abs-long-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-abs-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.6: 日経平均の絶対収益率の標本 ACF (ラグ 250 まで)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="1.3.5" id="集計正規性">
+<h3 class="anchored" data-anchor-id="集計正規性" data-number="1.3.5"><span class="header-section-number">1.3.5</span> 集計正規性</h3>
+<p>収益率を測る期間を長くすると, 分布の裾の厚さは弱まり, 正規分布に近づく (<a class="quarto-xref" href="#tbl-aggregation">表 <span>1.3</span></a>)。日次では約 10 だった尖度が, 月次では 4 程度まで下がる。ただし, 月次でも正規分布 (尖度 3) とはまだ差がある。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" href="#cb9-1" tabindex="-1"></a>nk_w <span class="ot">&lt;-</span> nk <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a aria-hidden="true" href="#cb9-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">week =</span> <span class="fu">floor_date</span>(date, <span class="st">"week"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a aria-hidden="true" href="#cb9-3" tabindex="-1"></a>  <span class="fu">group_by</span>(week) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">ret =</span> <span class="fu">sum</span>(ret))            <span class="co"># 対数収益率は足し算できる</span></span>
+<span id="cb9-4"><a aria-hidden="true" href="#cb9-4" tabindex="-1"></a>nk_m <span class="ot">&lt;-</span> nk <span class="sc">|&gt;</span></span>
+<span id="cb9-5"><a aria-hidden="true" href="#cb9-5" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">floor_date</span>(date, <span class="st">"month"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-6"><a aria-hidden="true" href="#cb9-6" tabindex="-1"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">ret =</span> <span class="fu">sum</span>(ret))</span>
+<span id="cb9-7"><a aria-hidden="true" href="#cb9-7" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb9-8"><a aria-hidden="true" href="#cb9-8" tabindex="-1"></a>  <span class="fu">summary_stats</span>(nk<span class="sc">$</span>ret)   <span class="sc">|&gt;</span> <span class="fu">mutate</span>(計測期間 <span class="ot">=</span> <span class="st">"日次"</span>),</span>
+<span id="cb9-9"><a aria-hidden="true" href="#cb9-9" tabindex="-1"></a>  <span class="fu">summary_stats</span>(nk_w<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(計測期間 <span class="ot">=</span> <span class="st">"週次"</span>),</span>
+<span id="cb9-10"><a aria-hidden="true" href="#cb9-10" tabindex="-1"></a>  <span class="fu">summary_stats</span>(nk_m<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(計測期間 <span class="ot">=</span> <span class="st">"月次"</span>)</span>
+<span id="cb9-11"><a aria-hidden="true" href="#cb9-11" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-12"><a aria-hidden="true" href="#cb9-12" tabindex="-1"></a>  <span class="fu">transmute</span>(計測期間, n, 標準偏差 <span class="ot">=</span> sd, 歪度 <span class="ot">=</span> skewness, 尖度 <span class="ot">=</span> kurtosis) <span class="sc">|&gt;</span></span>
+<span id="cb9-13"><a aria-hidden="true" href="#cb9-13" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-aggregation">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-aggregation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 1.3: 収益率の計測期間と分布の形 (日経平均, 2000年1月〜2026年10月)
+</figcaption>
+<div aria-describedby="tbl-aggregation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">計測期間</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">標準偏差</th>
+<th style="text-align: right;">歪度</th>
+<th style="text-align: right;">尖度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">日次</td>
+<td style="text-align: right;">6570</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">-0.38</td>
+<td style="text-align: right;">9.79</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">週次</td>
+<td style="text-align: right;">1399</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">-0.88</td>
+<td style="text-align: right;">10.16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">月次</td>
+<td style="text-align: right;">322</td>
+<td style="text-align: right;">5.59</td>
+<td style="text-align: right;">-0.58</td>
+<td style="text-align: right;">4.37</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section class="level3" data-number="1.3.6" id="レバレッジ効果">
+<h3 class="anchored" data-anchor-id="レバレッジ効果" data-number="1.3.6"><span class="header-section-number">1.3.6</span> レバレッジ効果</h3>
+<p>株式の収益率とボラティリティの間には負の相関がある, という性質を<strong>レバレッジ効果</strong>と呼ぶ <span class="citation" data-cites="cont2001">(<a href="references.html#ref-cont2001" role="doc-biblioref">Cont, 2001</a>)</span>。名前は, 株価が下がると企業の負債比率 (レバレッジ) が上がり, 株式のリスクが高まるという説明 <span class="citation" data-cites="black1976 christie1982">(<a href="references.html#ref-black1976" role="doc-biblioref">Black, 1976</a>; <a href="references.html#ref-christie1982" role="doc-biblioref">Christie, 1982</a>)</span> に由来する。</p>
+<p>定義そのものは「負の相関」であり, 時点のずれ (ラグ) は特定していない。実際の測り方には次の2通りがある。</p>
+<ul>
+<li><strong>同じ時点で測る</strong>: 収益率と, 同じ期間のボラティリティの変化 (例: インプライド・ボラティリティ指数の変化) の相関を見る。</li>
+<li><strong>時点をずらして測る</strong>: 今日の収益率 <span class="math inline">\(r_t\)</span> と, <span class="math inline">\(k\)</span> 日後の変動の大きさ (<span class="math inline">\(|r_{t+k}|\)</span> や <span class="math inline">\(r_{t+k}^2\)</span>) の相関を, <span class="math inline">\(k\)</span> を正負に動かして見る <span class="citation" data-cites="bouchaud2001">(<a href="references.html#ref-bouchaud2001" role="doc-biblioref">Bouchaud et al., 2001</a>)</span>。</li>
+</ul>
+<p><a class="quarto-xref" href="#fig-leverage">図 <span>1.7</span></a> は後者で, <span class="math inline">\(k=0\)</span> (同じ日) も含めて <span class="math inline">\(\mathrm{cor}(r_t, |r_{t+k}|)\)</span> を描いたものである。日経平均では, <span class="math inline">\(k \ge 0\)</span> で相関が負 (約 <span class="math inline">\(-0.05\)</span> 〜 <span class="math inline">\(-0.11\)</span>) であり, 10日後まで負のまま続く。一方, <span class="math inline">\(k&lt;0\)</span> (過去の変動の大きさと今日の収益率) では 0 の周りにばらつくだけである (点線は, 無相関のときに相関の推定値がほぼ収まる <span class="math inline">\(\pm 1.96/\sqrt{n}\)</span> の範囲)。つまり「下落 → その後の変動の拡大」という向きの関係があり, 逆向きの関係はほとんどない。この非対称性を取り入れた GARCH モデル (GJR-GARCH, EGARCH) を第7章で学ぶ。</p>
+<p>ドル円 (1ドルあたりの円) でも, 同じ日 (<span class="math inline">\(k=0\)</span>) には負の相関が見られるが, 日経平均ほど後まで続かない。ドル円の下落 (円高) はリスク回避が強まる局面で起きやすいため, 円高の日に変動が大きくなりやすいことを反映していると考えられる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" href="#cb10-1" tabindex="-1"></a><span class="co"># lev_corr() (r[t] と |r[t+k]| の相関) は R/fts_utils.R で定義</span></span>
+<span id="cb10-2"><a aria-hidden="true" href="#cb10-2" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb10-3"><a aria-hidden="true" href="#cb10-3" tabindex="-1"></a>  <span class="fu">lev_corr</span>(nk<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="st">"日経平均"</span>),</span>
+<span id="cb10-4"><a aria-hidden="true" href="#cb10-4" tabindex="-1"></a>  <span class="fu">lev_corr</span>(fx<span class="sc">$</span>ret) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(系列 <span class="ot">=</span> <span class="st">"ドル円"</span>)</span>
+<span id="cb10-5"><a aria-hidden="true" href="#cb10-5" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb10-6"><a aria-hidden="true" href="#cb10-6" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, corr, <span class="at">colour =</span> 系列)) <span class="sc">+</span></span>
+<span id="cb10-7"><a aria-hidden="true" href="#cb10-7" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb10-8"><a aria-hidden="true" href="#cb10-8" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey80"</span>) <span class="sc">+</span></span>
+<span id="cb10-9"><a aria-hidden="true" href="#cb10-9" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fl">1.96</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">nrow</span>(nk)),</span>
+<span id="cb10-10"><a aria-hidden="true" href="#cb10-10" tabindex="-1"></a>             <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb10-11"><a aria-hidden="true" href="#cb10-11" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb10-12"><a aria-hidden="true" href="#cb10-12" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="sc">-</span><span class="dv">10</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb10-13"><a aria-hidden="true" href="#cb10-13" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"k (日)"</span>, <span class="at">y =</span> <span class="st">"cor(r[t], |r[t+k]|)"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-leverage">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-leverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="01-stylized-facts_files/figure-html/fig-leverage-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-leverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 1.7: 今日の収益率 <span class="math inline">\(r_t\)</span> と <span class="math inline">\(k\)</span> 日後の絶対収益率 <span class="math inline">\(|r_{t+k}|\)</span> の相関 (k &lt; 0 は過去). データ: FRED (NIKKEI225, DEXJPUS), 2000年以降の日次
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="1.4" id="sec-r-ts">
+<h2 class="anchored" data-anchor-id="sec-r-ts" data-number="1.4"><span class="header-section-number">1.4</span> R で時系列データを扱う</h2>
+<p>R には時系列データのための型 (クラス) がいくつかある。本ノートと授業の R 演習では, 次のように使い分ける。</p>
+<ul>
+<li><strong>tibble</strong>: データの読み込み・加工・作図はすべて, 日付の列 (<code>date</code>) と値の列を持つ表 (tibble) で行う。</li>
+<li><strong>ts</strong>: 月次や四半期など等間隔のデータで, 季節性を扱う関数 (<code>decompose()</code>, <code>stl()</code> など) や ARIMA の関数に渡すときに使う。</li>
+<li><strong>xts</strong>: 日付つきの行列。日次の金融データを GARCH などのパッケージに渡すときに使う。</li>
+</ul>
+<p>R の型の使い方の詳細は, 対応する R 演習を参照してほしい。</p>
+</section>
+<section class="level2" data-number="1.5" id="sec-tsa-ai">
+<h2 class="anchored" data-anchor-id="sec-tsa-ai" data-number="1.5"><span class="header-section-number">1.5</span> 時系列解析と AI・機械学習</h2>
+<p>近年は, 時系列予測にも機械学習や深層学習 (LSTM, Transformer) が広く使われるようになり, さらに大量の時系列で事前学習した<strong>時系列基盤モデル</strong>も登場している。これらの新しい手法を正しく使い, その結果を評価するためにも, 本ノートで学ぶ古典的な時系列モデルの考え方 (定常性, 自己相関, ボラティリティのモデル化など) の理解は欠かせない。新しい手法については第14章で紹介する。</p>
+</section>
+<section class="level2 unnumbered" id="確認問題">
+<h2 class="unnumbered anchored" data-anchor-id="確認問題">確認問題</h2>
+<div class="ln-quiz">
+<ol type="1">
+<li>価格ではなく収益率を分析の対象にすることが多いのはなぜか。<a class="quarto-xref" href="#fig-nk-price-ret">図 <span>1.1</span></a> を使って説明せよ。</li>
+<li>日経平均の日次収益率の尖度は約 10 であった。これは, 日々の価格変動について何を意味しているか。</li>
+<li>「収益率には自己相関がない」ことと「ボラティリティ・クラスタリングがある」ことは矛盾しないか。2つの ACF の図 (<a class="quarto-xref" href="#fig-acf-raw">図 <span>1.2</span></a>, <a class="quarto-xref" href="#fig-clustering">図 <span>1.4</span></a>) を使って説明せよ。</li>
+<li>日経平均とドル円で, レバレッジ効果の現れ方が異なるのはなぜだと考えられるか。</li>
+</ol>
+</div>
+</section>
+<section class="level2 unnumbered" id="この章の-r-演習">
+<h2 class="unnumbered anchored" data-anchor-id="この章の-r-演習">この章の R 演習</h2>
+<ul>
+<li>第1日 R 演習 (1)「時系列データの扱いと, 金融時系列の実証的特徴」(<a href="../lab/s01/intro.html">実行結果のページ</a>)</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="参考書の対応箇所">
+<h2 class="unnumbered anchored" data-anchor-id="参考書の対応箇所">参考書の対応箇所</h2>
+<ul>
+<li><span class="citation" data-cites="tsay2013">Tsay (<a href="references.html#ref-tsay2013" role="doc-biblioref">2013</a>)</span>, 第1章 (金融データと収益率の分布特性)</li>
+<li><span class="citation" data-cites="cont2001">Cont (<a href="references.html#ref-cont2001" role="doc-biblioref">2001</a>)</span> (stylized facts のサーベイ。本章の表はこの論文による)</li>
+<li><span class="citation" data-cites="okimoto2010">沖本 (<a href="references.html#ref-okimoto2010" role="doc-biblioref">2010</a>)</span>, 第1章</li>
+</ul>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" id="refs" role="list" style="display: none">
+<div class="csl-entry" id="ref-black1976" role="listitem">
+Black, F. (1976). Studies of Stock Price Volatility Changes. <em>Proceedings of the 1976 Meetings of the American Statistical Association, Business and Economic Statistics Section</em>, 177–181.
+</div>
+<div class="csl-entry" id="ref-bouchaud2001" role="listitem">
+Bouchaud, J.-P., Matacz, A., &amp; Potters, M. (2001). Leverage Effect in Financial Markets: The Retarded Volatility Model. <em>Physical Review Letters</em>, <em>87</em>(22), 228701.
+</div>
+<div class="csl-entry" id="ref-christie1982" role="listitem">
+Christie, A. A. (1982). The Stochastic Behavior of Common Stock Variances: Value, Leverage and Interest Rate Effects. <em>Journal of Financial Economics</em>, <em>10</em>(4), 407–432.
+</div>
+<div class="csl-entry" id="ref-cont2001" role="listitem">
+Cont, R. (2001). Empirical properties of asset returns: stylized facts and statistical issues. <em>Quantitative Finance</em>, <em>1</em>(2), 223–236.
+</div>
+<div class="csl-entry" id="ref-engle1982" role="listitem">
+Engle, R. F. (1982). Autoregressive conditional heteroscedasticity with estimates of the variance of <span>United Kingdom</span> inflation. <em>Econometrica</em>, <em>50</em>(4), 987–1007.
+</div>
+<div class="csl-entry" id="ref-fama1965" role="listitem">
+Fama, E. F. (1965). The behavior of stock-market prices. <em>Journal of Business</em>, <em>38</em>(1), 34–105.
+</div>
+<div class="csl-entry" id="ref-jarquebera1987" role="listitem">
+Jarque, C. M., &amp; Bera, A. K. (1987). A Test for Normality of Observations and Regression Residuals. <em>International Statistical Review</em>, <em>55</em>(2), 163–172.
+</div>
+<div class="csl-entry" id="ref-mandelbrot1963" role="listitem">
+Mandelbrot, B. (1963). The variation of certain speculative prices. <em>Journal of Business</em>, <em>36</em>(4), 394–419.
+</div>
+<div class="csl-entry" id="ref-tsay2013" role="listitem">
+Tsay, R. S. (2013). <em>An Introduction to Analysis of Financial Data with <span>R</span></em>. Wiley.
+</div>
+<div class="csl-entry" id="ref-okimoto2010" role="listitem">
+沖本竜義 (2010). 『計量時系列分析』朝倉書店.
+</div>
+</div>
+</section>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+<div class="nav-page nav-page-previous">
+<a aria-label="はじめに" class="pagination-link" href="./index.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">はじめに</span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="定常性と自己相関" class="pagination-link" href="./02-stationarity.html">
+<span class="nav-page-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>

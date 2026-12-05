@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>参考文献 – 金融時系列解析 レクチャーノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta content="./" name="quarto:offset"/>
+
+
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<link href="ln.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar floating quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./references.html">参考文献</a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+<button aria-label="サーチ" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="ウェブサイト" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" id="quarto-sidebar">
+<div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="./">金融時系列解析 レクチャーノート</a>
+<div class="sidebar-tools-main">
+<a aria-label="R 演習 (スクリプトの実行結果)" class="quarto-navigation-tool px-1" href="./../lab/index.html" title="R 演習 (スクリプトの実行結果)"><i class="bi bi-code-square"></i></a>
+</div>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="サーチ"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第I部 一変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./01-stylized-facts.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./02-stationarity.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./03-arma.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">時系列回帰</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">長期記憶と非線形モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第II部 多変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">VAR モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">共和分と誤差修正モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">多変量 GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第III部 状態空間モデルと新しい手法</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">状態空間モデル (1): 考え方とカルマンフィルター</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">状態空間モデル (2): 応用</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">生成モデルと時系列基盤モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="./references.html">
+<span class="menu-text">参考文献</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">スペクトル解析</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">高頻度データ</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./a3-math-prelim.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">数学的準備</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar zindex-bottom" id="quarto-margin-sidebar">
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header">
+<div class="quarto-title">
+<h1 class="title">参考文献</h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" id="refs" role="list">
+<div class="csl-entry" id="ref-aitsahalia2010qmle" role="listitem">
+Aït-Sahalia, Y., Fan, J., &amp; Xiu, D. (2010). High-frequency
+covariance estimates with noisy and asynchronous financial data.
+<em>Journal of the American Statistical Association</em>,
+<em>105</em>(492), 1504–1517.
+</div>
+<div class="csl-entry" id="ref-aitsahaliajacod2014" role="listitem">
+Aït-Sahalia, Y., &amp; Jacod, J. (2014). <em>High-frequency financial
+econometrics</em>. Princeton University Press.
+</div>
+<div class="csl-entry" id="ref-akaike1974" role="listitem">
+Akaike, H. (1974). A new look at the statistical model identification.
+<em>IEEE Transactions on Automatic Control</em>, <em>19</em>(6),
+716–723.
+</div>
+<div class="csl-entry" id="ref-akaike1980" role="listitem">
+Akaike, H. (1980). Seasonal adjustment by a <span>Bayesian</span>
+modeling. <em>Journal of Time Series Analysis</em>, <em>1</em>(1), 1–13.
+</div>
+<div class="csl-entry" id="ref-aksu2024gifteval" role="listitem">
+Aksu, T., Woo, G., Liu, J., Liu, X., Liu, C., Savarese, S., Xiong, C.,
+&amp; Sahoo, D. (2024). <span>GIFT-Eval</span>: A benchmark for general
+time series forecasting model evaluation. <em>NeurIPS 2024 Workshop on
+Time Series in the Age of Large Models</em>. <a href="https://arxiv.org/abs/2410.10393">https://arxiv.org/abs/2410.10393</a>
+</div>
+<div class="csl-entry" id="ref-alexander1999" role="listitem">
+Alexander, C. (1999). Optimal hedging using cointegration.
+<em>Philosophical Transactions of the Royal Society A</em>,
+<em>357</em>(1758), 2039–2058. <a href="https://doi.org/10.1098/rsta.1999.0416">https://doi.org/10.1098/rsta.1999.0416</a>
+</div>
+<div class="csl-entry" id="ref-andersenbollerslev1997" role="listitem">
+Andersen, T. G., &amp; Bollerslev, T. (1997). Heterogeneous information
+arrivals and return volatility dynamics: Uncovering the long-run in high
+frequency returns. <em>Journal of Finance</em>, <em>52</em>(3),
+975–1005.
+</div>
+<div class="csl-entry" id="ref-andersenbollerslev1998" role="listitem">
+Andersen, T. G., &amp; Bollerslev, T. (1998). Answering the skeptics:
+Yes, standard volatility models do provide accurate forecasts.
+<em>International Economic Review</em>, <em>39</em>(4), 885–905.
+</div>
+<div class="csl-entry" id="ref-abdl2001" role="listitem">
+Andersen, T. G., Bollerslev, T., Diebold, F. X., &amp; Labys, P. (2001).
+The distribution of realized exchange rate volatility. <em>Journal of
+the American Statistical Association</em>, <em>96</em>(453), 42–55.
+</div>
+<div class="csl-entry" id="ref-abdl2003" role="listitem">
+Andersen, T. G., Bollerslev, T., Diebold, F. X., &amp; Labys, P. (2003).
+Modeling and forecasting realized volatility. <em>Econometrica</em>,
+<em>71</em>(2), 579–625.
+</div>
+<div class="csl-entry" id="ref-angbekaert2002rates" role="listitem">
+Ang, A., &amp; Bekaert, G. (2002). Regime switches in interest rates.
+<em>Journal of Business &amp; Economic Statistics</em>, <em>20</em>(2),
+163–182.
+</div>
+<div class="csl-entry" id="ref-ansari2025chronos2" role="listitem">
+Ansari, A. F., Shchur, O., Küken, J., Auer, A., Han, B., Mercado, P.,
+Rangapuram, S. S., Shen, H., Stella, L., Zhang, X., Goswami, M., Kapoor,
+S., Maddix, D. C., Guerron, P., Hu, T., Yin, J., Erickson, N., Desai, P.
+M., Wang, H., … Bohlke-Schneider, M. (2025). <em>Chronos-2: From
+univariate to universal forecasting</em>. arXiv プレプリント (未査読).
+<a href="https://arxiv.org/abs/2510.15821">https://arxiv.org/abs/2510.15821</a>
+</div>
+<div class="csl-entry" id="ref-ansari2024chronos" role="listitem">
+Ansari, A. F., Stella, L., Turkmen, C., Zhang, X., Mercado, P., Shen,
+H., Shchur, O., Rangapuram, S. S., Pineda Arango, S., Kapoor, S.,
+Zschiegner, J., Maddix, D. C., Wang, H., Mahoney, M. W., Torkkola, K.,
+Wilson, A. G., Bohlke-Schneider, M., &amp; Wang, Y. (2024). Chronos:
+Learning the language of time series. <em>Transactions on Machine
+Learning Research</em>.
+</div>
+<div class="csl-entry" id="ref-bacry2015hawkes" role="listitem">
+Bacry, E., Mastromatteo, I., &amp; Muzy, J.-F. (2015). Hawkes processes
+in finance. <em>Market Microstructure and Liquidity</em>, <em>1</em>(1),
+1550005.
+</div>
+<div class="csl-entry" id="ref-baillie1996" role="listitem">
+Baillie, R. T. (1996). Long memory processes and fractional integration
+in econometrics. <em>Journal of Econometrics</em>, <em>73</em>(1), 5–59.
+</div>
+<div class="csl-entry" id="ref-bailliebollerslev1994" role="listitem">
+Baillie, R. T., &amp; Bollerslev, T. (1994). The long memory of the
+forward premium. <em>Journal of International Money and Finance</em>,
+<em>13</em>(5), 565–571.
+</div>
+<div class="csl-entry" id="ref-bnhls2009practice" role="listitem">
+Barndorff-Nielsen, O. E., Hansen, P. R., Lunde, A., &amp; Shephard, N.
+(2009). Realized kernels in practice: Trades and quotes.
+<em>Econometrics Journal</em>, <em>12</em>(3), C1–C32.
+</div>
+<div class="csl-entry" id="ref-bnhls2011multikernel" role="listitem">
+Barndorff-Nielsen, O. E., Hansen, P. R., Lunde, A., &amp; Shephard, N.
+(2011). Multivariate realised kernels: Consistent positive semi-definite
+estimators of the covariation of equity prices with noise and
+non-synchronous trading. <em>Journal of Econometrics</em>,
+<em>162</em>(2), 149–169.
+</div>
+<div class="csl-entry" id="ref-bnhls2008" role="listitem">
+Barndorff-Nielsen, O. E., Hansen, P. R., Lunde, A., &amp; Shephard, N.
+(2008). Designing realized kernels to measure the ex post variation of
+equity prices in the presence of noise. <em>Econometrica</em>,
+<em>76</em>(6), 1481–1536.
+</div>
+<div class="csl-entry" id="ref-bns2002" role="listitem">
+Barndorff-Nielsen, O. E., &amp; Shephard, N. (2002). Econometric
+analysis of realized volatility and its use in estimating stochastic
+volatility models. <em>Journal of the Royal Statistical Society: Series
+B</em>, <em>64</em>(2), 253–280.
+</div>
+<div class="csl-entry" id="ref-bns2004bipower" role="listitem">
+Barndorff-Nielsen, O. E., &amp; Shephard, N. (2004). Power and bipower
+variation with stochastic volatility and jumps. <em>Journal of Financial
+Econometrics</em>, <em>2</em>(1), 1–37.
+</div>
+<div class="csl-entry" id="ref-bns2006jump" role="listitem">
+Barndorff-Nielsen, O. E., &amp; Shephard, N. (2006). Econometrics of
+testing for jumps in financial economics using bipower variation.
+<em>Journal of Financial Econometrics</em>, <em>4</em>(1), 1–30.
+</div>
+<div class="csl-entry" id="ref-bauwensgiot2000" role="listitem">
+Bauwens, L., &amp; Giot, P. (2000). The logarithmic <span>ACD</span>
+model: An application to the bid-ask quote process of three
+<span>NYSE</span> stocks. <em>Annales d’<span>É</span>conomie Et de
+Statistique</em>, (60), 117–149.
+</div>
+<div class="csl-entry" id="ref-bauwens2006" role="listitem">
+Bauwens, L., Laurent, S., &amp; Rombouts, J. V. K. (2006). Multivariate
+<span>GARCH</span> models: A survey. <em>Journal of Applied
+Econometrics</em>, <em>21</em>(1), 79–109.
+</div>
+<div class="csl-entry" id="ref-beechey2009" role="listitem">
+Beechey, M., Hjalmarsson, E., &amp; Österholm, P. (2009). Testing the
+expectations hypothesis when interest rates are near integrated.
+<em>Journal of Banking &amp; Finance</em>, <em>33</em>(5), 934–943.
+</div>
+<div class="csl-entry" id="ref-black1976" role="listitem">
+Black, F. (1976). Studies of stock price volatility changes.
+<em>Proceedings of the 1976 Meetings of the American Statistical
+Association, Business and Economic Statistics Section</em>, 177–181.
+</div>
+<div class="csl-entry" id="ref-bollerslev1986" role="listitem">
+Bollerslev, T. (1986). Generalized autoregressive conditional
+heteroskedasticity. <em>Journal of Econometrics</em>, <em>31</em>(3),
+307–327.
+</div>
+<div class="csl-entry" id="ref-bollerslev1990" role="listitem">
+Bollerslev, T. (1990). Modelling the coherence in short-run nominal
+exchange rates: A multivariate generalized <span>ARCH</span> model.
+<em>Review of Economics and Statistics</em>, <em>72</em>(3), 498–505.
+</div>
+<div class="csl-entry" id="ref-bollerslev1992review" role="listitem">
+Bollerslev, T., Chou, R. Y., &amp; Kroner, K. F. (1992).
+<span>ARCH</span> modeling in finance: A review of the theory and
+empirical evidence. <em>Journal of Econometrics</em>, <em>52</em>(1–2),
+5–59.
+</div>
+<div class="csl-entry" id="ref-bollerslev1994handbook" role="listitem">
+Bollerslev, T., Engle, R. F., &amp; Nelson, D. B. (1994).
+<span>ARCH</span> models. In R. F. Engle &amp; D. L. McFadden (Eds.),
+<em>Handbook of econometrics</em> (Vol. 4, pp. 2959–3038). Elsevier.
+</div>
+<div class="csl-entry" id="ref-bollerslev1988" role="listitem">
+Bollerslev, T., Engle, R. F., &amp; Wooldridge, J. M. (1988). A capital
+asset pricing model with time-varying covariances. <em>Journal of
+Political Economy</em>, <em>96</em>(1), 116–131.
+</div>
+<div class="csl-entry" id="ref-bpq2016harq" role="listitem">
+Bollerslev, T., Patton, A. J., &amp; Quaedvlieg, R. (2016). Exploiting
+the errors: A simple approach for improved volatility forecasting.
+<em>Journal of Econometrics</em>, <em>192</em>(1), 1–18.
+</div>
+<div class="csl-entry" id="ref-bouchaud2001" role="listitem">
+Bouchaud, J.-P., Matacz, A., &amp; Potters, M. (2001). Leverage effect
+in financial markets: The retarded volatility model. <em>Physical Review
+Letters</em>, <em>87</em>(22), 228701.
+</div>
+<div class="csl-entry" id="ref-boudt2022highfrequency" role="listitem">
+Boudt, K., Kleen, O., &amp; Sjørup, E. (2022). Analyzing intraday
+financial data in <span>R</span>: The highfrequency package. <em>Journal
+of Statistical Software</em>, <em>104</em>(8), 1–36. <a href="https://doi.org/10.18637/jss.v104.i08">https://doi.org/10.18637/jss.v104.i08</a>
+</div>
+<div class="csl-entry" id="ref-boxjenkins1970" role="listitem">
+Box, G. E. P., &amp; Jenkins, G. M. (1970). <em>Time series analysis:
+Forecasting and control</em>. Holden-Day.
+</div>
+<div class="csl-entry" id="ref-box2015" role="listitem">
+Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M.
+(2015). <em>Time series analysis: Forecasting and control</em> (5th
+ed.). Wiley.
+</div>
+<div class="csl-entry" id="ref-boxpierce1970" role="listitem">
+Box, G. E. P., &amp; Pierce, D. A. (1970). Distribution of residual
+autocorrelations in autoregressive-integrated moving average time series
+models. <em>Journal of the American Statistical Association</em>,
+<em>65</em>(332), 1509–1526.
+</div>
+<div class="csl-entry" id="ref-brini2026rv" role="listitem">
+Brini, A. (2026). <em>Forecasting realized volatility with time series
+foundation models: A comparison with econometric benchmarks</em>. arXiv
+プレプリント (未査読). <a href="https://arxiv.org/abs/2607.05291">https://arxiv.org/abs/2607.05291</a>
+</div>
+<div class="csl-entry" id="ref-brockwell2016" role="listitem">
+Brockwell, P. J., &amp; Davis, R. A. (2016). <em>Introduction to time
+series and forecasting</em> (3rd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-brouste2014yuima" role="listitem">
+Brouste, A., Fukasawa, M., Hino, H., Iacus, S. M., Kamatani, K., Koike,
+Y., Masuda, H., Nomura, R., Ogihara, T., Shimizu, Y., Uchida, M., &amp;
+Yoshida, N. (2014). The <span>YUIMA</span> project: A computational
+framework for simulation and inference of stochastic differential
+equations. <em>Journal of Statistical Software</em>, <em>57</em>(4),
+1–51. <a href="https://doi.org/10.18637/jss.v057.i04">https://doi.org/10.18637/jss.v057.i04</a>
+</div>
+<div class="csl-entry" id="ref-buehler2020simulator" role="listitem">
+Buehler, H., Horvath, B., Lyons, T., Perez Arribas, I., &amp; Wood, B.
+(2020). <em>A data-driven market simulator for small data
+environments</em>. arXiv プレプリント (未査読). <a href="https://arxiv.org/abs/2006.14498">https://arxiv.org/abs/2006.14498</a>
+</div>
+<div class="csl-entry" id="ref-campbell1997" role="listitem">
+Campbell, J. Y., Lo, A. W., &amp; MacKinlay, A. C. (1997). <em>The
+econometrics of financial markets</em>. Princeton University Press.
+</div>
+<div class="csl-entry" id="ref-campbellshiller1987" role="listitem">
+Campbell, J. Y., &amp; Shiller, R. J. (1987). Cointegration and tests of
+present value models. <em>Journal of Political Economy</em>,
+<em>95</em>(5), 1062–1088.
+</div>
+<div class="csl-entry" id="ref-chan1990" role="listitem">
+Chan, K. S. (1990). Testing for threshold autoregression. <em>Annals of
+Statistics</em>, <em>18</em>(4), 1886–1894.
+</div>
+<div class="csl-entry" id="ref-christensen2010preavg" role="listitem">
+Christensen, K., Kinnebrock, S., &amp; Podolskij, M. (2010).
+Pre-averaging estimators of the ex-post covariance matrix in noisy
+diffusion models with non-synchronous data. <em>Journal of
+Econometrics</em>, <em>159</em>(1), 116–133.
+</div>
+<div class="csl-entry" id="ref-christie1982" role="listitem">
+Christie, A. A. (1982). The stochastic behavior of common stock
+variances: Value, leverage and interest rate effects. <em>Journal of
+Financial Economics</em>, <em>10</em>(4), 407–432.
+</div>
+<div class="csl-entry" id="ref-cleveland1990" role="listitem">
+Cleveland, R. B., Cleveland, W. S., McRae, J. E., &amp; Terpenning, I.
+(1990). <span>STL</span>: A seasonal-trend decomposition procedure based
+on loess. <em>Journal of Official Statistics</em>, <em>6</em>(1), 3–73.
+</div>
+<div class="csl-entry" id="ref-cont2001" role="listitem">
+Cont, R. (2001). Empirical properties of asset returns: Stylized facts
+and statistical issues. <em>Quantitative Finance</em>, <em>1</em>(2),
+223–236.
+</div>
+<div class="csl-entry" id="ref-corsi2009" role="listitem">
+Corsi, F. (2009). A simple approximate long-memory model of realized
+volatility. <em>Journal of Financial Econometrics</em>, <em>7</em>(2),
+174–196.
+</div>
+<div class="csl-entry" id="ref-cowpertwait2009" role="listitem">
+Cowpertwait, P. S. P., &amp; Metcalfe, A. V. (2009). <em>Introductory
+time series with <span>R</span></em>. Springer.
+</div>
+<div class="csl-entry" id="ref-creal2013gas" role="listitem">
+Creal, D., Koopman, S. J., &amp; Lucas, A. (2013). Generalized
+autoregressive score models with applications. <em>Journal of Applied
+Econometrics</em>, <em>28</em>(5), 777–795.
+</div>
+<div class="csl-entry" id="ref-cryer2008" role="listitem">
+Cryer, J. D., &amp; Chan, K.-S. (2008). <em>Time series analysis: With
+applications in <span>R</span></em> (2nd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-das2024timesfm" role="listitem">
+Das, A., Kong, W., Sen, R., &amp; Zhou, Y. (2024). A decoder-only
+foundation model for time-series forecasting. <em>Proceedings of the
+41st International Conference on Machine Learning, Proceedings of
+Machine Learning Research</em>, <em>235</em>, 10148–10167.
+</div>
+<div class="csl-entry" id="ref-dickeyfuller1979" role="listitem">
+Dickey, D. A., &amp; Fuller, W. A. (1979). Distribution of the
+estimators for autoregressive time series with a unit root. <em>Journal
+of the American Statistical Association</em>, <em>74</em>(366), 427–431.
+</div>
+<div class="csl-entry" id="ref-dickeyfuller1981" role="listitem">
+Dickey, D. A., &amp; Fuller, W. A. (1981). Likelihood ratio statistics
+for autoregressive time series with a unit root. <em>Econometrica</em>,
+<em>49</em>(4), 1057–1072.
+</div>
+<div class="csl-entry" id="ref-dieboldinoue2001" role="listitem">
+Diebold, F. X., &amp; Inoue, A. (2001). Long memory and regime
+switching. <em>Journal of Econometrics</em>, <em>105</em>(1), 131–159.
+</div>
+<div class="csl-entry" id="ref-dieboldyilmaz2009" role="listitem">
+Diebold, F. X., &amp; Yilmaz, K. (2009). Measuring financial asset
+return and volatility spillovers, with application to global equity
+markets. <em>Economic Journal</em>, <em>119</em>(534), 158–171.
+</div>
+<div class="csl-entry" id="ref-dieboldyilmaz2012" role="listitem">
+Diebold, F. X., &amp; Yilmaz, K. (2012). Better to give than to receive:
+Predictive directional measurement of volatility spillovers.
+<em>International Journal of Forecasting</em>, <em>28</em>(1), 57–66. <a href="https://doi.org/10.1016/j.ijforecast.2011.02.006">https://doi.org/10.1016/j.ijforecast.2011.02.006</a>
+</div>
+<div class="csl-entry" id="ref-dinggranger1993" role="listitem">
+Ding, Z., Granger, C. W. J., &amp; Engle, R. F. (1993). A long memory
+property of stock market returns and a new model. <em>Journal of
+Empirical Finance</em>, <em>1</em>(1), 83–106.
+</div>
+<div class="csl-entry" id="ref-doladoetal1990" role="listitem">
+Dolado, J. J., Jenkinson, T., &amp; Sosvilla-Rivero, S. (1990).
+Cointegration and unit roots. <em>Journal of Economic Surveys</em>,
+<em>4</em>(3), 249–273.
+</div>
+<div class="csl-entry" id="ref-durbinkoopman2012" role="listitem">
+Durbin, J., &amp; Koopman, S. J. (2012). <em>Time series analysis by
+state space methods</em> (2nd ed.). Oxford University Press.
+</div>
+<div class="csl-entry" id="ref-durbinwatson1950" role="listitem">
+Durbin, J., &amp; Watson, G. S. (1950). Testing for serial correlation
+in least squares regression: <span>I</span>. <em>Biometrika</em>,
+<em>37</em>(3/4), 409–428.
+</div>
+<div class="csl-entry" id="ref-ekambaram2024ttm" role="listitem">
+Ekambaram, V., Jati, A., Dayama, P., Mukherjee, S., Nguyen, N. H.,
+Gifford, W. M., Reddy, C., &amp; Kalagnanam, J. (2024). Tiny time mixers
+(<span>TTMs</span>): Fast pre-trained models for enhanced zero/few-shot
+forecasting of multivariate time series. <em>Advances in Neural
+Information Processing Systems</em>, <em>37</em>.
+</div>
+<div class="csl-entry" id="ref-ers1996" role="listitem">
+Elliott, G., Rothenberg, T. J., &amp; Stock, J. H. (1996). Efficient
+tests for an autoregressive unit root. <em>Econometrica</em>,
+<em>64</em>(4), 813–836.
+</div>
+<div class="csl-entry" id="ref-enders2015" role="listitem">
+Enders, W. (2015). <em>Applied econometric time series</em> (4th ed.).
+Wiley.
+</div>
+<div class="csl-entry" id="ref-engle1982" role="listitem">
+Engle, R. F. (1982). Autoregressive conditional heteroscedasticity with
+estimates of the variance of <span>United Kingdom</span> inflation.
+<em>Econometrica</em>, <em>50</em>(4), 987–1007.
+</div>
+<div class="csl-entry" id="ref-engle2002" role="listitem">
+Engle, R. F. (2002). Dynamic conditional correlation: A simple class of
+multivariate generalized autoregressive conditional heteroskedasticity
+models. <em>Journal of Business &amp; Economic Statistics</em>,
+<em>20</em>(3), 339–350.
+</div>
+<div class="csl-entry" id="ref-engle2004nobel" role="listitem">
+Engle, R. F. (2004). Risk and volatility: Econometric models and
+financial practice. <em>American Economic Review</em>, <em>94</em>(3),
+405–420.
+</div>
+<div class="csl-entry" id="ref-englegranger1987" role="listitem">
+Engle, R. F., &amp; Granger, C. W. J. (1987). Co-integration and error
+correction: Representation, estimation, and testing.
+<em>Econometrica</em>, <em>55</em>(2), 251–276.
+</div>
+<div class="csl-entry" id="ref-englekroner1995" role="listitem">
+Engle, R. F., &amp; Kroner, K. F. (1995). Multivariate simultaneous
+generalized <span>ARCH</span>. <em>Econometric Theory</em>,
+<em>11</em>(1), 122–150.
+</div>
+<div class="csl-entry" id="ref-engle1987" role="listitem">
+Engle, R. F., Lilien, D. M., &amp; Robins, R. P. (1987). Estimating time
+varying risk premia in the term structure: The <span>ARCH-M</span>
+model. <em>Econometrica</em>, <em>55</em>(2), 391–407.
+</div>
+<div class="csl-entry" id="ref-engleng1993" role="listitem">
+Engle, R. F., &amp; Ng, V. K. (1993). Measuring and testing the impact
+of news on volatility. <em>Journal of Finance</em>, <em>48</em>(5),
+1749–1778.
+</div>
+<div class="csl-entry" id="ref-englepatton2004" role="listitem">
+Engle, R. F., &amp; Patton, A. J. (2004). Impacts of trades in an
+error-correction model of quote prices. <em>Journal of Financial
+Markets</em>, <em>7</em>(1), 1–25. <a href="https://doi.org/10.1016/S1386-4181(03)00018-1">https://doi.org/10.1016/S1386-4181(03)00018-1</a>
+</div>
+<div class="csl-entry" id="ref-englerussell1998" role="listitem">
+Engle, R. F., &amp; Russell, J. R. (1998). Autoregressive conditional
+duration: A new model for irregularly spaced transaction data.
+<em>Econometrica</em>, <em>66</em>(5), 1127–1162.
+</div>
+<div class="csl-entry" id="ref-epps1979" role="listitem">
+Epps, T. W. (1979). Comovements in stock prices in the very short run.
+<em>Journal of the American Statistical Association</em>,
+<em>74</em>(366), 291–298.
+</div>
+<div class="csl-entry" id="ref-fahrmeirtutz2001" role="listitem">
+Fahrmeir, L., &amp; Tutz, G. (2001). <em>Multivariate statistical
+modelling based on generalized linear models</em> (2nd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-fama1965" role="listitem">
+Fama, E. F. (1965). The behavior of stock-market prices. <em>Journal of
+Business</em>, <em>38</em>(1), 34–105.
+</div>
+<div class="csl-entry" id="ref-filardo1994" role="listitem">
+Filardo, A. J. (1994). Business-cycle phases and their transitional
+dynamics. <em>Journal of Business &amp; Economic Statistics</em>,
+<em>12</em>(3), 299–308.
+</div>
+<div class="csl-entry" id="ref-findley1998" role="listitem">
+Findley, D. F., Monsell, B. C., Bell, W. R., Otto, M. C., &amp; Chen,
+B.-C. (1998). New capabilities and methods of the
+<span>X-12-ARIMA</span> seasonal-adjustment program. <em>Journal of
+Business &amp; Economic Statistics</em>, <em>16</em>(2), 127–152.
+</div>
+<div class="csl-entry" id="ref-forbes2002" role="listitem">
+Forbes, K. J., &amp; Rigobon, R. (2002). No contagion, only
+interdependence: Measuring stock market comovements. <em>Journal of
+Finance</em>, <em>57</em>(5), 2223–2261.
+</div>
+<div class="csl-entry" id="ref-fortepena2009" role="listitem">
+Forte, S., &amp; Peña, J. I. (2009). Credit spreads: An empirical
+analysis on the informational content of stocks, bonds, and
+<span>CDS</span>. <em>Journal of Banking &amp; Finance</em>,
+<em>33</em>(11), 2013–2025. <a href="https://doi.org/10.1016/j.jbankfin.2009.04.015">https://doi.org/10.1016/j.jbankfin.2009.04.015</a>
+</div>
+<div class="csl-entry" id="ref-garmanklass1980" role="listitem">
+Garman, M. B., &amp; Klass, M. J. (1980). On the estimation of security
+price volatilities from historical data. <em>Journal of Business</em>,
+<em>53</em>(1), 67–78.
+</div>
+<div class="csl-entry" id="ref-garza2023timegpt" role="listitem">
+Garza, A., Challu, C., &amp; Mergenthaler-Canseco, M. (2023).
+<em><span>TimeGPT-1</span></em>. arXiv プレプリント (未査読). <a href="https://arxiv.org/abs/2310.03589">https://arxiv.org/abs/2310.03589</a>
+</div>
+<div class="csl-entry" id="ref-gatev2006" role="listitem">
+Gatev, E., Goetzmann, W. N., &amp; Rouwenhorst, K. G. (2006). Pairs
+trading: Performance of a relative-value arbitrage rule. <em>Review of
+Financial Studies</em>, <em>19</em>(3), 797–827.
+</div>
+<div class="csl-entry" id="ref-gencay2002" role="listitem">
+Gençay, R., Selçuk, F., &amp; Whitcher, B. (2002). <em>An introduction
+to wavelets and other filtering methods in finance and economics</em>.
+Academic Press.
+</div>
+<div class="csl-entry" id="ref-gph1983" role="listitem">
+Geweke, J., &amp; Porter-Hudak, S. (1983). The estimation and
+application of long memory time series models. <em>Journal of Time
+Series Analysis</em>, <em>4</em>(4), 221–238.
+</div>
+<div class="csl-entry" id="ref-glosten1993" role="listitem">
+Glosten, L. R., Jagannathan, R., &amp; Runkle, D. E. (1993). On the
+relation between the expected value and the volatility of the nominal
+excess return on stocks. <em>Journal of Finance</em>, <em>48</em>(5),
+1779–1801.
+</div>
+<div class="csl-entry" id="ref-goodell2021ai" role="listitem">
+Goodell, J. W., Kumar, S., Lim, W. M., &amp; Pattnaik, D. (2021).
+Artificial intelligence and machine learning in finance: Identifying
+foundations, themes, and research clusters from bibliometric analysis.
+<em>Journal of Behavioral and Experimental Finance</em>, <em>32</em>,
+100577. <a href="https://doi.org/10.1016/j.jbef.2021.100577">https://doi.org/10.1016/j.jbef.2021.100577</a>
+</div>
+<div class="csl-entry" id="ref-goodfellow2014gan" role="listitem">
+Goodfellow, I. J., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley,
+D., Ozair, S., Courville, A., &amp; Bengio, Y. (2014). Generative
+adversarial nets. <em>Advances in Neural Information Processing
+Systems</em>, <em>27</em>.
+</div>
+<div class="csl-entry" id="ref-granger1969" role="listitem">
+Granger, C. W. J. (1969). Investigating causal relations by econometric
+models and cross-spectral methods. <em>Econometrica</em>,
+<em>37</em>(3), 424–438.
+</div>
+<div class="csl-entry" id="ref-granger1980" role="listitem">
+Granger, C. W. J. (1980). Long memory relationships and the aggregation
+of dynamic models. <em>Journal of Econometrics</em>, <em>14</em>(2),
+227–238.
+</div>
+<div class="csl-entry" id="ref-grangerhyung2004" role="listitem">
+Granger, C. W. J., &amp; Hyung, N. (2004). Occasional structural breaks
+and long memory with an application to the <span>S&amp;P</span> 500
+absolute stock returns. <em>Journal of Empirical Finance</em>,
+<em>11</em>(3), 399–421.
+</div>
+<div class="csl-entry" id="ref-grangerjoyeux1980" role="listitem">
+Granger, C. W. J., &amp; Joyeux, R. (1980). An introduction to
+long-memory time series models and fractional differencing. <em>Journal
+of Time Series Analysis</em>, <em>1</em>(1), 15–29.
+</div>
+<div class="csl-entry" id="ref-grangernewbold1974" role="listitem">
+Granger, C. W. J., &amp; Newbold, P. (1974). Spurious regressions in
+econometrics. <em>Journal of Econometrics</em>, <em>2</em>(2), 111–120.
+</div>
+<div class="csl-entry" id="ref-guidolintimmermann2007" role="listitem">
+Guidolin, M., &amp; Timmermann, A. (2007). Asset allocation under
+multivariate regime switching. <em>Journal of Economic Dynamics and
+Control</em>, <em>31</em>(11), 3503–3544.
+</div>
+<div class="csl-entry" id="ref-hamilton1989" role="listitem">
+Hamilton, J. D. (1989). A new approach to the economic analysis of
+nonstationary time series and the business cycle. <em>Econometrica</em>,
+<em>57</em>(2), 357–384.
+</div>
+<div class="csl-entry" id="ref-hamilton1994" role="listitem">
+Hamilton, J. D. (1994). <em>Time series analysis</em>. Princeton
+University Press.
+</div>
+<div class="csl-entry" id="ref-hamilton2018hp" role="listitem">
+Hamilton, J. D. (2018). Why you should never use the
+<span>Hodrick–Prescott</span> filter. <em>Review of Economics and
+Statistics</em>, <em>100</em>(5), 831–843.
+</div>
+<div class="csl-entry" id="ref-hansen2012realgarch" role="listitem">
+Hansen, P. R., Huang, Z., &amp; Shek, H. H. (2012). Realized
+<span>GARCH</span>: A joint model for returns and realized measures of
+volatility. <em>Journal of Applied Econometrics</em>, <em>27</em>(6),
+877–906.
+</div>
+<div class="csl-entry" id="ref-hansenlunde2006" role="listitem">
+Hansen, P. R., &amp; Lunde, A. (2006). Realized variance and market
+microstructure noise. <em>Journal of Business &amp; Economic
+Statistics</em>, <em>24</em>(2), 127–161.
+</div>
+<div class="csl-entry" id="ref-harris1995" role="listitem">
+Harris, F. H. deB., McInish, T. H., Shoesmith, G. L., &amp; Wood, R. A.
+(1995). Cointegration, error correction, and price discovery on
+informationally linked security markets. <em>Journal of Financial and
+Quantitative Analysis</em>, <em>30</em>(4), 563–579. <a href="https://doi.org/10.2307/2331277">https://doi.org/10.2307/2331277</a>
+</div>
+<div class="csl-entry" id="ref-harvey1989" role="listitem">
+Harvey, A. C. (1989). <em>Forecasting, structural time series models and
+the <span>K</span>alman filter</em>. Cambridge University Press.
+</div>
+<div class="csl-entry" id="ref-hautsch2012" role="listitem">
+Hautsch, N. (2012). <em>Econometrics of financial high-frequency
+data</em>. Springer.
+</div>
+<div class="csl-entry" id="ref-hawkes1971" role="listitem">
+Hawkes, A. G. (1971). Spectra of some self-exciting and mutually
+exciting point processes. <em>Biometrika</em>, <em>58</em>(1), 83–90.
+</div>
+<div class="csl-entry" id="ref-hayashiyoshida2005" role="listitem">
+Hayashi, T., &amp; Yoshida, N. (2005). On covariance estimation of
+non-synchronously observed diffusion processes. <em>Bernoulli</em>,
+<em>11</em>(2), 359–379.
+</div>
+<div class="csl-entry" id="ref-helske2017" role="listitem">
+Helske, J. (2017). <span>KFAS</span>: Exponential family state space
+models in <span>R</span>. <em>Journal of Statistical Software</em>,
+<em>78</em>(10), 1–39. <a href="https://doi.org/10.18637/jss.v078.i10">https://doi.org/10.18637/jss.v078.i10</a>
+</div>
+<div class="csl-entry" id="ref-ho2020ddpm" role="listitem">
+Ho, J., Jain, A., &amp; Abbeel, P. (2020). Denoising diffusion
+probabilistic models. <em>Advances in Neural Information Processing
+Systems</em>, <em>33</em>.
+</div>
+<div class="csl-entry" id="ref-hodrickprescott1997" role="listitem">
+Hodrick, R. J., &amp; Prescott, E. C. (1997). Postwar <span>U.S.</span>
+Business cycles: An empirical investigation. <em>Journal of Money,
+Credit and Banking</em>, <em>29</em>(1), 1–16.
+</div>
+<div class="csl-entry" id="ref-holt2004" role="listitem">
+Holt, C. C. (2004). Forecasting seasonals and trends by exponentially
+weighted moving averages. <em>International Journal of Forecasting</em>,
+<em>20</em>(1), 5–10.
+</div>
+<div class="csl-entry" id="ref-hosking1981" role="listitem">
+Hosking, J. R. M. (1981). Fractional differencing. <em>Biometrika</em>,
+<em>68</em>(1), 165–176.
+</div>
+<div class="csl-entry" id="ref-hutsay2014" role="listitem">
+Hu, Y.-P., &amp; Tsay, R. S. (2014). Principal volatility component
+analysis. <em>Journal of Business &amp; Economic Statistics</em>,
+<em>32</em>(2), 153–164. <a href="https://doi.org/10.1080/07350015.2013.818006">https://doi.org/10.1080/07350015.2013.818006</a>
+</div>
+<div class="csl-entry" id="ref-hurst1951" role="listitem">
+Hurst, H. E. (1951). Long-term storage capacity of reservoirs.
+<em>Transactions of the American Society of Civil Engineers</em>,
+<em>116</em>, 770–799.
+</div>
+<div class="csl-entry" id="ref-hylleberg1990" role="listitem">
+Hylleberg, S., Engle, R. F., Granger, C. W. J., &amp; Yoo, B. S. (1990).
+Seasonal integration and cointegration. <em>Journal of
+Econometrics</em>, <em>44</em>(1–2), 215–238.
+</div>
+<div class="csl-entry" id="ref-hyndman2021" role="listitem">
+Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting:
+Principles and practice</em> (3rd ed.). OTexts. <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a>
+</div>
+<div class="csl-entry" id="ref-hyndmankhandakar2008" role="listitem">
+Hyndman, R. J., &amp; Khandakar, Y. (2008). Automatic time series
+forecasting: The forecast package for <span>R</span>. <em>Journal of
+Statistical Software</em>, <em>27</em>(3), 1–22.
+</div>
+<div class="csl-entry" id="ref-jarquebera1987" role="listitem">
+Jarque, C. M., &amp; Bera, A. K. (1987). A test for normality of
+observations and regression residuals. <em>International Statistical
+Review</em>, <em>55</em>(2), 163–172.
+</div>
+<div class="csl-entry" id="ref-jarrowprotter2010" role="listitem">
+Jarrow, R. A., Protter, P., &amp; Shimbo, K. (2010). Asset price bubbles
+in incomplete markets. <em>Mathematical Finance</em>, <em>20</em>(2),
+145–185.
+</div>
+<div class="csl-entry" id="ref-johansenledoitsornette2000" role="listitem">
+Johansen, A., Ledoit, O., &amp; Sornette, D. (2000). Crashes as critical
+points. <em>International Journal of Theoretical and Applied
+Finance</em>, <em>3</em>(2), 219–255.
+</div>
+<div class="csl-entry" id="ref-johansen1988" role="listitem">
+Johansen, S. (1988). Statistical analysis of cointegration vectors.
+<em>Journal of Economic Dynamics and Control</em>, <em>12</em>(2–3),
+231–254.
+</div>
+<div class="csl-entry" id="ref-johansen1991" role="listitem">
+Johansen, S. (1991). Estimation and hypothesis testing of cointegration
+vectors in <span>G</span>aussian vector autoregressive models.
+<em>Econometrica</em>, <em>59</em>(6), 1551–1580.
+</div>
+<div class="csl-entry" id="ref-johansen1992partial" role="listitem">
+Johansen, S. (1992). Cointegration in partial systems and the efficiency
+of single-equation analysis. <em>Journal of Econometrics</em>,
+<em>52</em>(3), 389–402.
+</div>
+<div class="csl-entry" id="ref-johansen1995" role="listitem">
+Johansen, S. (1995). <em>Likelihood-based inference in cointegrated
+vector autoregressive models</em>. Oxford University Press.
+</div>
+<div class="csl-entry" id="ref-riskmetrics1996" role="listitem">
+J.P. Morgan/Reuters. (1996). <em>RiskMetrics—technical document</em>
+(4th ed.). J.P. Morgan/Reuters.
+</div>
+<div class="csl-entry" id="ref-juselius2006" role="listitem">
+Juselius, K. (2006). <em>The cointegrated <span>VAR</span> model:
+Methodology and applications</em>. Oxford University Press.
+</div>
+<div class="csl-entry" id="ref-kalman1960" role="listitem">
+Kalman, R. E. (1960). A new approach to linear filtering and prediction
+problems. <em>Journal of Basic Engineering</em>, <em>82</em>(1), 35–45.
+</div>
+<div class="csl-entry" id="ref-khwaja2026toto2" role="listitem">
+Khwaja, E., Lettieri, C., Woo, G., Belouadah, E., Cenac, M., Jarry, G.,
+Paquin, E., Zhao, X., Zhukova, V., Abou-Amal, O., Liu, C., Talwalkar,
+A., &amp; Asker, D. (2026). <em>Toto 2.0: Time series forecasting enters
+the scaling era</em>. arXiv プレプリント (未査読). <a href="https://arxiv.org/abs/2605.20119">https://arxiv.org/abs/2605.20119</a>
+</div>
+<div class="csl-entry" id="ref-kingrebelo1993" role="listitem">
+King, R. G., &amp; Rebelo, S. T. (1993). Low frequency filtering and
+real business cycles. <em>Journal of Economic Dynamics and Control</em>,
+<em>17</em>(1–2), 207–231.
+</div>
+<div class="csl-entry" id="ref-kitagawagersch1984" role="listitem">
+Kitagawa, G., &amp; Gersch, W. (1984). A smoothness priors–state space
+modeling of time series with trend and seasonality. <em>Journal of the
+American Statistical Association</em>, <em>79</em>(386), 378–389. <a href="https://doi.org/10.1080/01621459.1984.10478060">https://doi.org/10.1080/01621459.1984.10478060</a>
+</div>
+<div class="csl-entry" id="ref-krauss2017" role="listitem">
+Krauss, C. (2017). Statistical arbitrage pairs trading strategies:
+Review and outlook. <em>Journal of Economic Surveys</em>,
+<em>31</em>(2), 513–545. <a href="https://doi.org/10.1111/joes.12153">https://doi.org/10.1111/joes.12153</a>
+</div>
+<div class="csl-entry" id="ref-kunitomosato2013siml" role="listitem">
+Kunitomo, N., &amp; Sato, S. (2013). Separating information maximum
+likelihood estimation of the integrated volatility and covariance with
+micro-market noise. <em>North American Journal of Economics and
+Finance</em>, <em>26</em>, 282–309.
+</div>
+<div class="csl-entry" id="ref-kupiec1995" role="listitem">
+Kupiec, P. H. (1995). Techniques for verifying the accuracy of risk
+measurement models. <em>Journal of Derivatives</em>, <em>3</em>(2),
+73–84.
+</div>
+<div class="csl-entry" id="ref-kpss1992" role="listitem">
+Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., &amp; Shin, Y. (1992).
+Testing the null hypothesis of stationarity against the alternative of a
+unit root: How sure are we that economic time series have a unit root?
+<em>Journal of Econometrics</em>, <em>54</em>(1–3), 159–178.
+</div>
+<div class="csl-entry" id="ref-laurent2012" role="listitem">
+Laurent, S., Rombouts, J. V. K., &amp; Violante, F. (2012). On the
+forecasting accuracy of multivariate <span>GARCH</span> models.
+<em>Journal of Applied Econometrics</em>, <em>27</em>(6), 934–955.
+</div>
+<div class="csl-entry" id="ref-lillofarmer2004" role="listitem">
+Lillo, F., &amp; Farmer, J. D. (2004). The long memory of the efficient
+market. <em>Studies in Nonlinear Dynamics &amp; Econometrics</em>,
+<em>8</em>(3).
+</div>
+<div class="csl-entry" id="ref-limzohren2021" role="listitem">
+Lim, B., &amp; Zohren, S. (2021). Time-series forecasting with deep
+learning: A survey. <em>Philosophical Transactions of the Royal Society
+A</em>, <em>379</em>(2194), 20200209. <a href="https://doi.org/10.1098/rsta.2020.0209">https://doi.org/10.1098/rsta.2020.0209</a>
+</div>
+<div class="csl-entry" id="ref-ljungbox1978" role="listitem">
+Ljung, G. M., &amp; Box, G. E. P. (1978). On a measure of lack of fit in
+time series models. <em>Biometrika</em>, <em>65</em>(2), 297–303.
+</div>
+<div class="csl-entry" id="ref-lo1991" role="listitem">
+Lo, A. W. (1991). Long-term memory in stock market prices.
+<em>Econometrica</em>, <em>59</em>(5), 1279–1313.
+</div>
+<div class="csl-entry" id="ref-longin2001" role="listitem">
+Longin, F., &amp; Solnik, B. (2001). Extreme correlation of
+international equity markets. <em>Journal of Finance</em>,
+<em>56</em>(2), 649–676.
+</div>
+<div class="csl-entry" id="ref-lutkepohl2005" role="listitem">
+Lütkepohl, H. (2005). <em>New introduction to multiple time series
+analysis</em>. Springer.
+</div>
+<div class="csl-entry" id="ref-mackinnon1996" role="listitem">
+MacKinnon, J. G. (1996). Numerical distribution functions for unit root
+and cointegration tests. <em>Journal of Applied Econometrics</em>,
+<em>11</em>(6), 601–618.
+</div>
+<div class="csl-entry" id="ref-maheumccurdy2000" role="listitem">
+Maheu, J. M., &amp; McCurdy, T. H. (2000). Identifying bull and bear
+markets in stock returns. <em>Journal of Business &amp; Economic
+Statistics</em>, <em>18</em>(1), 100–112.
+</div>
+<div class="csl-entry" id="ref-malliavinmancino2002" role="listitem">
+Malliavin, P., &amp; Mancino, M. E. (2002). Fourier series method for
+measurement of multivariate volatilities. <em>Finance and
+Stochastics</em>, <em>6</em>(1), 49–61.
+</div>
+<div class="csl-entry" id="ref-mandelbrot1963" role="listitem">
+Mandelbrot, B. (1963). The variation of certain speculative prices.
+<em>Journal of Business</em>, <em>36</em>(4), 394–419.
+</div>
+<div class="csl-entry" id="ref-mcleodli1983" role="listitem">
+McLeod, A. I., &amp; Li, W. K. (1983). Diagnostic checking
+<span>ARMA</span> time series models using squared-residual
+autocorrelations. <em>Journal of Time Series Analysis</em>,
+<em>4</em>(4), 269–273.
+</div>
+<div class="csl-entry" id="ref-mikoschstarica2004" role="listitem">
+Mikosch, T., &amp; Stărică, C. (2004). Nonstationarities in financial
+time series, the long-range dependence, and the <span>IGARCH</span>
+effects. <em>Review of Economics and Statistics</em>, <em>86</em>(1),
+378–390.
+</div>
+<div class="csl-entry" id="ref-monschang2021" role="listitem">
+Monschang, V., &amp; Wilfling, B. (2021). Sup-<span>ADF</span>-style
+bubble-detection methods under test. <em>Empirical Economics</em>,
+<em>61</em>(1), 145–172. <a href="https://doi.org/10.1007/s00181-020-01859-7">https://doi.org/10.1007/s00181-020-01859-7</a>
+</div>
+<div class="csl-entry" id="ref-nelsen2006" role="listitem">
+Nelsen, R. B. (2006). <em>An introduction to copulas</em> (2nd ed.).
+Springer.
+</div>
+<div class="csl-entry" id="ref-nelsonplosser1982" role="listitem">
+Nelson, C. R., &amp; Plosser, C. I. (1982). Trends and random walks in
+macroeconomic time series: Some evidence and implications. <em>Journal
+of Monetary Economics</em>, <em>10</em>(2), 139–162.
+</div>
+<div class="csl-entry" id="ref-nelson1991" role="listitem">
+Nelson, D. B. (1991). Conditional heteroskedasticity in asset returns: A
+new approach. <em>Econometrica</em>, <em>59</em>(2), 347–370.
+</div>
+<div class="csl-entry" id="ref-neweywest1987" role="listitem">
+Newey, W. K., &amp; West, K. D. (1987). A simple, positive
+semi-definite, heteroskedasticity and autocorrelation consistent
+covariance matrix. <em>Econometrica</em>, <em>55</em>(3), 703–708.
+</div>
+<div class="csl-entry" id="ref-ngperron1995" role="listitem">
+Ng, S., &amp; Perron, P. (1995). Unit root tests in <span>ARMA</span>
+models with data-dependent methods for the selection of the truncation
+lag. <em>Journal of the American Statistical Association</em>,
+<em>90</em>(429), 268–281.
+</div>
+<div class="csl-entry" id="ref-ni2021sigwgan" role="listitem">
+Ni, H., Szpruch, L., Sabate-Vidales, M., Xiao, B., Wiese, M., &amp;
+Liao, S. (2021). Sig-<span>Wasserstein</span> <span>GANs</span> for time
+series generation. <em>Proceedings of the Second ACM International
+Conference on AI in Finance (ICAIF ’21)</em>.
+</div>
+<div class="csl-entry" id="ref-noguer2026pretrained" role="listitem">
+Noguer i Alonso, M., &amp; Pereira Franklin, R. (2026). <em>Pretrained
+time-series foundation models for financial return forecasting</em>.
+arXiv プレプリント (未査読). <a href="https://arxiv.org/abs/2606.27100">https://arxiv.org/abs/2606.27100</a>
+</div>
+<div class="csl-entry" id="ref-parkinson1980" role="listitem">
+Parkinson, M. (1980). The extreme value method for estimating the
+variance of the rate of return. <em>Journal of Business</em>,
+<em>53</em>(1), 61–65.
+</div>
+<div class="csl-entry" id="ref-pascual2006" role="listitem">
+Pascual, L., Romo, J., &amp; Ruiz, E. (2006). Bootstrap prediction for
+returns and volatilities in <span>GARCH</span> models. <em>Computational
+Statistics &amp; Data Analysis</em>, <em>50</em>(9), 2293–2312. <a href="https://doi.org/10.1016/j.csda.2004.12.008">https://doi.org/10.1016/j.csda.2004.12.008</a>
+</div>
+<div class="csl-entry" id="ref-patton2006" role="listitem">
+Patton, A. J. (2006). Modelling asymmetric exchange rate dependence.
+<em>International Economic Review</em>, <em>47</em>(2), 527–556.
+</div>
+<div class="csl-entry" id="ref-patton2011proxy" role="listitem">
+Patton, A. J. (2011). Volatility forecast comparison using imperfect
+volatility proxies. <em>Journal of Econometrics</em>, <em>160</em>(1),
+246–256.
+</div>
+<div class="csl-entry" id="ref-perron1989" role="listitem">
+Perron, P. (1989). The great crash, the oil price shock, and the unit
+root hypothesis. <em>Econometrica</em>, <em>57</em>(6), 1361–1401.
+</div>
+<div class="csl-entry" id="ref-pesaranshin1998" role="listitem">
+Pesaran, M. H., &amp; Shin, Y. (1998). Generalized impulse response
+analysis in linear multivariate models. <em>Economics Letters</em>,
+<em>58</em>(1), 17–29.
+</div>
+<div class="csl-entry" id="ref-pesaranshinsmith2001" role="listitem">
+Pesaran, M. H., Shin, Y., &amp; Smith, R. J. (2001). Bounds testing
+approaches to the analysis of level relationships. <em>Journal of
+Applied Econometrics</em>, <em>16</em>(3), 289–326.
+</div>
+<div class="csl-entry" id="ref-petris2010" role="listitem">
+Petris, G. (2010). An <span>R</span> package for dynamic linear models.
+<em>Journal of Statistical Software</em>, <em>36</em>(12), 1–16. <a href="https://doi.org/10.18637/jss.v036.i12">https://doi.org/10.18637/jss.v036.i12</a>
+</div>
+<div class="csl-entry" id="ref-petrispetrone2011" role="listitem">
+Petris, G., &amp; Petrone, S. (2011). State space models in
+<span>R</span>. <em>Journal of Statistical Software</em>,
+<em>41</em>(4), 1–25. <a href="https://doi.org/10.18637/jss.v041.i04">https://doi.org/10.18637/jss.v041.i04</a>
+</div>
+<div class="csl-entry" id="ref-petris2009" role="listitem">
+Petris, G., Petrone, S., &amp; Campagnoli, P. (2009). <em>Dynamic linear
+models with <span>R</span></em>. Springer.
+</div>
+<div class="csl-entry" id="ref-pfaff2008" role="listitem">
+Pfaff, B. (2008). <em>Analysis of integrated and cointegrated time
+series with <span>R</span></em> (2nd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-phillips1986" role="listitem">
+Phillips, P. C. B. (1986). Understanding spurious regressions in
+econometrics. <em>Journal of Econometrics</em>, <em>33</em>(3), 311–340.
+</div>
+<div class="csl-entry" id="ref-phillipsouliaris1990" role="listitem">
+Phillips, P. C. B., &amp; Ouliaris, S. (1990). Asymptotic properties of
+residual based tests for cointegration. <em>Econometrica</em>,
+<em>58</em>(1), 165–193.
+</div>
+<div class="csl-entry" id="ref-phillipsperron1988" role="listitem">
+Phillips, P. C. B., &amp; Perron, P. (1988). Testing for a unit root in
+time series regression. <em>Biometrika</em>, <em>75</em>(2), 335–346.
+</div>
+<div class="csl-entry" id="ref-phillipsshi2020" role="listitem">
+Phillips, P. C. B., &amp; Shi, S. (2020). Real time monitoring of asset
+markets: Bubbles and crises. In H. D. Vinod &amp; C. R. Rao (Eds.),
+<em>Financial, macro and micro econometrics using <span>R</span></em>
+(Vol. 42, pp. 61–80). Elsevier. <a href="https://doi.org/10.1016/bs.host.2018.12.002">https://doi.org/10.1016/bs.host.2018.12.002</a>
+</div>
+<div class="csl-entry" id="ref-phillipsshiyu2015" role="listitem">
+Phillips, P. C. B., Shi, S., &amp; Yu, J. (2015a). Testing for multiple
+bubbles: Historical episodes of exuberance and collapse in the
+<span>S&amp;P</span> 500. <em>International Economic Review</em>,
+<em>56</em>(4), 1043–1078.
+</div>
+<div class="csl-entry" id="ref-phillipsshiyu2015b" role="listitem">
+Phillips, P. C. B., Shi, S., &amp; Yu, J. (2015b). Testing for multiple
+bubbles: Limit theory of real-time detectors. <em>International Economic
+Review</em>, <em>56</em>(4), 1079–1134.
+</div>
+<div class="csl-entry" id="ref-phillipswuyu2011" role="listitem">
+Phillips, P. C. B., Wu, Y., &amp; Yu, J. (2011). Explosive behavior in
+the 1990s <span>Nasdaq</span>: When did exuberance escalate asset
+values? <em>International Economic Review</em>, <em>52</em>(1), 201–226.
+</div>
+<div class="csl-entry" id="ref-podolskijvetter2009" role="listitem">
+Podolskij, M., &amp; Vetter, M. (2009). Estimation of volatility
+functionals in the simultaneous presence of microstructure noise and
+jumps. <em>Bernoulli</em>, <em>15</em>(3), 634–658.
+</div>
+<div class="csl-entry" id="ref-politis1994stationary" role="listitem">
+Politis, D. N., &amp; Romano, J. P. (1994). The stationary bootstrap.
+<em>Journal of the American Statistical Association</em>,
+<em>89</em>(428), 1303–1313.
+</div>
+<div class="csl-entry" id="ref-primiceri2005" role="listitem">
+Primiceri, G. E. (2005). Time varying structural vector autoregressions
+and monetary policy. <em>Review of Economic Studies</em>,
+<em>72</em>(3), 821–852.
+</div>
+<div class="csl-entry" id="ref-protter2013" role="listitem">
+Protter, P. (2013). A mathematical theory of financial bubbles. In V.
+Henderson &amp; R. Sircar (Eds.), <em>Paris-princeton lectures on
+mathematical finance 2013</em> (Vol. 2081). Springer. <a href="https://doi.org/10.1007/978-3-319-00413-6_1">https://doi.org/10.1007/978-3-319-00413-6_1</a>
+</div>
+<div class="csl-entry" id="ref-rahimikia2025revisiting" role="listitem">
+Rahimikia, E., Ni, H., &amp; Wang, W. (2025). <em>Re(visiting) time
+series foundation models in finance</em>. arXiv プレプリント (未査読).
+<a href="https://arxiv.org/abs/2511.18578">https://arxiv.org/abs/2511.18578</a>
+</div>
+<div class="csl-entry" id="ref-rasul2023lagllama" role="listitem">
+Rasul, K., Ashok, A., Williams, A. R., Ghonia, H., Bhagwatkar, R.,
+Khorasani, A., Darvishi Bayazi, M. J., Adamopoulos, G., Riachi, R.,
+Hassen, N., Biloš, M., Garg, S., Schneider, A., Chapados, N., Drouin,
+A., Zantedeschi, V., Nevmyvaka, Y., &amp; Rish, I. (2023).
+<em>Lag-<span>Llama</span>: Towards foundation models for probabilistic
+time series forecasting</em>. arXiv プレプリント (未査読). <a href="https://arxiv.org/abs/2310.08278">https://arxiv.org/abs/2310.08278</a>
+</div>
+<div class="csl-entry" id="ref-ravnuhlig2002" role="listitem">
+Ravn, M. O., &amp; Uhlig, H. (2002). On adjusting the
+<span>Hodrick–Prescott</span> filter for the frequency of observations.
+<em>Review of Economics and Statistics</em>, <em>84</em>(2), 371–376.
+</div>
+<div class="csl-entry" id="ref-roll1984" role="listitem">
+Roll, R. (1984). A simple implicit measure of the effective bid-ask
+spread in an efficient market. <em>Journal of Finance</em>,
+<em>39</em>(4), 1127–1139.
+</div>
+<div class="csl-entry" id="ref-saiddickey1984" role="listitem">
+Said, S. E., &amp; Dickey, D. A. (1984). Testing for unit roots in
+autoregressive-moving average models of unknown order.
+<em>Biometrika</em>, <em>71</em>(3), 599–607.
+</div>
+<div class="csl-entry" id="ref-samorodnitsky2006" role="listitem">
+Samorodnitsky, G. (2006). Long range dependence. <em>Foundations and
+Trends in Stochastic Systems</em>, <em>1</em>(3), 163–257. <a href="https://doi.org/10.1561/0900000004">https://doi.org/10.1561/0900000004</a>
+</div>
+<div class="csl-entry" id="ref-mswm2021" role="listitem">
+Sanchez-Espigares, J. A., &amp; Lopez-Moreno, A. (2021).
+<em><span>MSwM</span>: Fitting markov switching models</em>. <a href="https://CRAN.R-project.org/package=MSwM">https://CRAN.R-project.org/package=MSwM</a>
+</div>
+<div class="csl-entry" id="ref-sax2018" role="listitem">
+Sax, C., &amp; Eddelbuettel, D. (2018). Seasonal adjustment by
+<span>X-13ARIMA-SEATS</span> in <span>R</span>. <em>Journal of
+Statistical Software</em>, <em>87</em>(11), 1–17. <a href="https://doi.org/10.18637/jss.v087.i11">https://doi.org/10.18637/jss.v087.i11</a>
+</div>
+<div class="csl-entry" id="ref-schwarz1978" role="listitem">
+Schwarz, G. (1978). Estimating the dimension of a model. <em>The Annals
+of Statistics</em>, <em>6</em>(2), 461–464.
+</div>
+<div class="csl-entry" id="ref-schwert1989" role="listitem">
+Schwert, G. W. (1989). Tests for unit roots: A <span>M</span>onte
+<span>C</span>arlo investigation. <em>Journal of Business &amp; Economic
+Statistics</em>, <em>7</em>(2), 147–159.
+</div>
+<div class="csl-entry" id="ref-shi2026kronos" role="listitem">
+Shi, Y., Fu, Z., Chen, S., Zhao, B., Xu, W., Zhang, C., &amp; Li, J.
+(2026). Kronos: A foundation model for the language of financial
+markets. <em>Proceedings of the AAAI Conference on Artificial
+Intelligence</em>, <em>40</em>, 25366–25373. <a href="https://doi.org/10.1609/aaai.v40i30.39730">https://doi.org/10.1609/aaai.v40i30.39730</a>
+</div>
+<div class="csl-entry" id="ref-shumway2017" role="listitem">
+Shumway, R. H., &amp; Stoffer, D. S. (2017). <em>Time series analysis
+and its applications: With <span>R</span> examples</em> (4th ed.).
+Springer.
+</div>
+<div class="csl-entry" id="ref-sims1980" role="listitem">
+Sims, C. A. (1980). Macroeconomics and reality. <em>Econometrica</em>,
+<em>48</em>(1), 1–48.
+</div>
+<div class="csl-entry" id="ref-sirignanocont2019" role="listitem">
+Sirignano, J., &amp; Cont, R. (2019). Universal features of price
+formation in financial markets: Perspectives from deep learning.
+<em>Quantitative Finance</em>, <em>19</em>(9), 1449–1459. <a href="https://doi.org/10.1080/14697688.2019.1622295">https://doi.org/10.1080/14697688.2019.1622295</a>
+</div>
+<div class="csl-entry" id="ref-skrobotov2023" role="listitem">
+Skrobotov, A. (2023). Testing for explosive bubbles: A review.
+<em>Dependence Modeling</em>, <em>11</em>(1), 1–26. <a href="https://doi.org/10.1515/demo-2022-0152">https://doi.org/10.1515/demo-2022-0152</a>
+</div>
+<div class="csl-entry" id="ref-slutsky1937" role="listitem">
+Slutzky, E. (1937). The summation of random causes as the source of
+cyclic processes. <em>Econometrica</em>, <em>5</em>(2), 105–146.
+</div>
+<div class="csl-entry" id="ref-sornette2017" role="listitem">
+Sornette, D. (2017). <em>Why stock markets crash: Critical events in
+complex financial systems</em> (Revised). Princeton University Press.
+</div>
+<div class="csl-entry" id="ref-taylor2018" role="listitem">
+Taylor, S. J., &amp; Letham, B. (2018). Forecasting at scale. <em>The
+American Statistician</em>, <em>72</em>(1), 37–45.
+</div>
+<div class="csl-entry" id="ref-tong1990" role="listitem">
+Tong, H. (1990). <em>Non-linear time series: A dynamical system
+approach</em>. Oxford University Press.
+</div>
+<div class="csl-entry" id="ref-tonglim1980" role="listitem">
+Tong, H., &amp; Lim, K. S. (1980). Threshold autoregression, limit
+cycles and cyclical data. <em>Journal of the Royal Statistical Society:
+Series B</em>, <em>42</em>(3), 245–292.
+</div>
+<div class="csl-entry" id="ref-tsay1986" role="listitem">
+Tsay, R. S. (1986). Nonlinearity tests for time series.
+<em>Biometrika</em>, <em>73</em>(2), 461–466.
+</div>
+<div class="csl-entry" id="ref-tsay2013" role="listitem">
+Tsay, R. S. (2013). <em>An introduction to analysis of financial data
+with <span>R</span></em>. Wiley.
+</div>
+<div class="csl-entry" id="ref-tsay2014" role="listitem">
+Tsay, R. S. (2014). <em>Multivariate time series analysis: With
+<span>R</span> and financial applications</em>. Wiley.
+</div>
+<div class="csl-entry" id="ref-tsaytiao1984" role="listitem">
+Tsay, R. S., &amp; Tiao, G. C. (1984). Consistent estimates of
+autoregressive parameters and extended sample autocorrelation function
+for stationary and nonstationary <span>ARMA</span> models. <em>Journal
+of the American Statistical Association</em>, <em>79</em>(385), 84–96.
+</div>
+<div class="csl-entry" id="ref-tse2002" role="listitem">
+Tse, Y. K., &amp; Tsui, A. K. C. (2002). A multivariate generalized
+autoregressive conditional heteroscedasticity model with time-varying
+correlations. <em>Journal of Business &amp; Economic Statistics</em>,
+<em>20</em>(3), 351–362.
+</div>
+<div class="csl-entry" id="ref-vasilopoulos2022exuber" role="listitem">
+Vasilopoulos, K., Pavlidis, E., &amp; Martínez-García, E. (2022). <span class="nocase">exuber</span>: Recursive right-tailed unit root testing
+with <span>R</span>. <em>Journal of Statistical Software</em>,
+<em>103</em>(10). <a href="https://doi.org/10.18637/jss.v103.i10">https://doi.org/10.18637/jss.v103.i10</a>
+</div>
+<div class="csl-entry" id="ref-vanderweide2002" role="listitem">
+Weide, R. van der. (2002). <span>GO-GARCH</span>: A multivariate
+generalized orthogonal <span>GARCH</span> model. <em>Journal of Applied
+Econometrics</em>, <em>17</em>(5), 549–564.
+</div>
+<div class="csl-entry" id="ref-westharrisonmigon1985" role="listitem">
+West, M., Harrison, P. J., &amp; Migon, H. S. (1985). Dynamic
+generalized linear models and <span>Bayesian</span> forecasting.
+<em>Journal of the American Statistical Association</em>,
+<em>80</em>(389), 73–83.
+</div>
+<div class="csl-entry" id="ref-wiener1949" role="listitem">
+Wiener, N. (1949). <em>Extrapolation, interpolation, and smoothing of
+stationary time series: With engineering applications</em>. Technology
+Press of MIT; John Wiley &amp; Sons.
+</div>
+<div class="csl-entry" id="ref-wiese2020quantgan" role="listitem">
+Wiese, M., Knobloch, R., Korn, R., &amp; Kretschmer, P. (2020). Quant
+<span>GANs</span>: Deep generation of financial time series.
+<em>Quantitative Finance</em>, <em>20</em>(9), 1419–1440. <a href="https://doi.org/10.1080/14697688.2020.1730426">https://doi.org/10.1080/14697688.2020.1730426</a>
+</div>
+<div class="csl-entry" id="ref-winters1960" role="listitem">
+Winters, P. R. (1960). Forecasting sales by exponentially weighted
+moving averages. <em>Management Science</em>, <em>6</em>(3), 324–342.
+</div>
+<div class="csl-entry" id="ref-woo2024moirai" role="listitem">
+Woo, G., Liu, C., Kumar, A., Xiong, C., Savarese, S., &amp; Sahoo, D.
+(2024). Unified training of universal time series forecasting
+transformers. <em>Proceedings of the 41st International Conference on
+Machine Learning, Proceedings of Machine Learning Research</em>,
+<em>235</em>, 53140–53164.
+</div>
+<div class="csl-entry" id="ref-wooldridge2010" role="listitem">
+Wooldridge, J. M. (2010). <em>Econometric analysis of cross section and
+panel data</em> (2nd ed.). MIT Press.
+</div>
+<div class="csl-entry" id="ref-yoon2019timegan" role="listitem">
+Yoon, J., Jarrett, D., &amp; Schaar, M. van der. (2019). Time-series
+generative adversarial networks. <em>Advances in Neural Information
+Processing Systems</em>, <em>32</em>.
+</div>
+<div class="csl-entry" id="ref-yuan2024diffusionts" role="listitem">
+Yuan, X., &amp; Qiao, Y. (2024). Diffusion-<span>TS</span>:
+Interpretable diffusion for general time series generation.
+<em>International Conference on Learning Representations (ICLR)</em>.
+</div>
+<div class="csl-entry" id="ref-zakoian1994" role="listitem">
+Zakoian, J.-M. (1994). Threshold heteroskedastic models. <em>Journal of
+Economic Dynamics and Control</em>, <em>18</em>(5), 931–955.
+</div>
+<div class="csl-entry" id="ref-zhang2011tscv" role="listitem">
+Zhang, L. (2011). Estimating covariation: Epps effect, microstructure
+noise. <em>Journal of Econometrics</em>, <em>160</em>(1), 33–47.
+</div>
+<div class="csl-entry" id="ref-zhang2005tsrv" role="listitem">
+Zhang, L., Mykland, P. A., &amp; Aït-Sahalia, Y. (2005). A tale of two
+time scales: Determining integrated volatility with noisy high-frequency
+data. <em>Journal of the American Statistical Association</em>,
+<em>100</em>(472), 1394–1411.
+</div>
+<div class="csl-entry" id="ref-zivotandrews1992" role="listitem">
+Zivot, E., &amp; Andrews, D. W. K. (1992). Further evidence on the great
+crash, the oil-price shock, and the unit-root hypothesis. <em>Journal of
+Business &amp; Economic Statistics</em>, <em>10</em>(3), 251–270.
+</div>
+<div class="csl-entry" id="ref-nakajima2017inar" role="listitem">
+中嶋雅彦・酒折文武・川崎能典 (2017). 「整数値自己回帰モデルの最近の発展」『統計数理』, <em>65</em>(2),
+323–339.
+</div>
+<div class="csl-entry" id="ref-kitagawa2005" role="listitem">
+北川源四郎 (2005). 『時系列解析入門』岩波書店.
+</div>
+<div class="csl-entry" id="ref-hayashisato2016" role="listitem">
+林高樹・佐藤彰洋 (2016). 『金融市場の高頻度データ分析:
+データ処理・モデリング・実証分析』朝倉書店.
+</div>
+<div class="csl-entry" id="ref-okimoto2010" role="listitem">
+沖本竜義 (2010). 『計量時系列分析』朝倉書店.
+</div>
+<div class="csl-entry" id="ref-tanaka2020" role="listitem">
+田中勝人 (2020). 『時系列解析』共立出版.
+</div>
+<div class="csl-entry" id="ref-fukuchi2011" role="listitem">
+福地純一郎・伊藤有希 (2011).
+『<span>R</span>による計量経済分析』朝倉書店.
+</div>
+<div class="csl-entry" id="ref-hagiwara2018" role="listitem">
+萩原淳一郎・瓜生真也・牧山幸史 (2018).
+『基礎からわかる時系列分析:
+Rで実践するカルマンフィルタ・MCMC・粒子フィルタ』技術評論社.
+</div>
+</div>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+
+
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>

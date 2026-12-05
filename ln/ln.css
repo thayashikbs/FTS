@@ -1,0 +1,5 @@
+/* FTS レクチャーノート: 最小限の調整 */
+body { line-height: 1.8; }
+.callout-note .callout-title-container { font-weight: 600; }
+/* 章末の「確認問題」 */
+.ln-quiz { border-left: 4px solid #2c7be5; padding-left: 1em; }

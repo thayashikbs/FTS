@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>2  定常性と自己相関 – 金融時系列解析 レクチャーノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta content="./" name="quarto:offset"/>
+<link href="./03-arma.html" rel="next"/>
+<link href="./01-stylized-facts.html" rel="prev"/>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="ln.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar floating quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./02-stationarity.html"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+<button aria-label="サーチ" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="ウェブサイト" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" id="quarto-sidebar">
+<div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="./">金融時系列解析 レクチャーノート</a>
+<div class="sidebar-tools-main">
+<a aria-label="R 演習 (スクリプトの実行結果)" class="quarto-navigation-tool px-1" href="./../lab/index.html" title="R 演習 (スクリプトの実行結果)"><i class="bi bi-code-square"></i></a>
+</div>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="サーチ"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第I部 一変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./01-stylized-facts.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="./02-stationarity.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./03-arma.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">時系列回帰</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">長期記憶と非線形モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第II部 多変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">VAR モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">共和分と誤差修正モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">多変量 GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第III部 状態空間モデルと新しい手法</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">状態空間モデル (1): 考え方とカルマンフィルター</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">状態空間モデル (2): 応用</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">生成モデルと時系列基盤モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./references.html">
+<span class="menu-text">参考文献</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">スペクトル解析</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">高頻度データ</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./a3-math-prelim.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">数学的準備</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav aria-labelledby="toc-title" class="toc-active" id="TOC" role="doc-toc">
+<h2 id="toc-title">目次</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#sec-why-stationarity" href="#sec-why-stationarity" id="toc-sec-why-stationarity"><span class="header-section-number">2.1</span> なぜ定常性が必要か</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-mean-acvf" href="#sec-mean-acvf" id="toc-sec-mean-acvf"><span class="header-section-number">2.2</span> 平均関数と自己共分散関数</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-def-stationarity" href="#sec-def-stationarity" id="toc-sec-def-stationarity"><span class="header-section-number">2.3</span> 定常性</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-acf" href="#sec-acf" id="toc-sec-acf"><span class="header-section-number">2.4</span> 自己相関関数</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#標本自己相関関数" href="#標本自己相関関数" id="toc-標本自己相関関数"><span class="header-section-number">2.4.1</span> 標本自己相関関数</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-basic-processes" href="#sec-basic-processes" id="toc-sec-basic-processes"><span class="header-section-number">2.5</span> 基本的な確率過程</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#iid-ノイズと白色ノイズ" href="#iid-ノイズと白色ノイズ" id="toc-iid-ノイズと白色ノイズ"><span class="header-section-number">2.5.1</span> iid ノイズと白色ノイズ</a></li>
+<li><a class="nav-link" data-scroll-target="#ランダムウォーク" href="#ランダムウォーク" id="toc-ランダムウォーク"><span class="header-section-number">2.5.2</span> ランダムウォーク</a></li>
+<li><a class="nav-link" data-scroll-target="#ma1-過程と-ar1-過程" href="#ma1-過程と-ar1-過程" id="toc-ma1-過程と-ar1-過程"><span class="header-section-number">2.5.3</span> MA(1) 過程と AR(1) 過程</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-noise-test" href="#sec-noise-test" id="toc-sec-noise-test"><span class="header-section-number">2.6</span> ノイズの検定</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#個々のラグの検定" href="#個々のラグの検定" id="toc-個々のラグの検定"><span class="header-section-number">2.6.1</span> 個々のラグの検定</a></li>
+<li><a class="nav-link" data-scroll-target="#かばん検定-ljungbox-検定" href="#かばん検定-ljungbox-検定" id="toc-かばん検定-ljungbox-検定"><span class="header-section-number">2.6.2</span> かばん検定 (Ljung–Box 検定)</a></li>
+<li><a class="nav-link" data-scroll-target="#無相関だが独立でない系列-arch1" href="#無相関だが独立でない系列-arch1" id="toc-無相関だが独立でない系列-arch1"><span class="header-section-number">2.6.3</span> 無相関だが独立でない系列: ARCH(1)</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-linear-process" href="#sec-linear-process" id="toc-sec-linear-process"><span class="header-section-number">2.7</span> 線形過程</a></li>
+<li><a class="nav-link" data-scroll-target="#まとめ" href="#まとめ" id="toc-まとめ">まとめ</a></li>
+<li><a class="nav-link" data-scroll-target="#確認問題" href="#確認問題" id="toc-確認問題">確認問題</a></li>
+<li><a class="nav-link" data-scroll-target="#この章の-r-演習" href="#この章の-r-演習" id="toc-この章の-r-演習">この章の R 演習</a></li>
+<li><a class="nav-link" data-scroll-target="#参考書の対応箇所" href="#参考書の対応箇所" id="toc-参考書の対応箇所">参考書の対応箇所</a></li>
+</ul>
+</nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header"><nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./02-stationarity.html"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-stationarity"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<p>第1章では, 金融資産の収益率に共通する性質を, 標本自己相関関数 (ACF) などの図で確かめた。この章では, その背後にある考え方, すなわち<strong>定常性</strong>と<strong>自己相関</strong>を正確に定義する。これらは, 以後のすべての章で使う時系列解析の基本の言葉である。</p>
+<section class="level2" data-number="2.1" id="sec-why-stationarity">
+<h2 class="anchored" data-anchor-id="sec-why-stationarity" data-number="2.1"><span class="header-section-number">2.1</span> なぜ定常性が必要か</h2>
+<p>時系列データの難しさは, <strong>1本の系列しか観測できない</strong>ことにある。2026年11月26日の日経平均の終値は, 歴史の中でただ1つの値しか存在しない。同じ日を何度も繰り返して観測することはできない。</p>
+<p>それでも統計的な分析ができるのは, 「時点が変わっても, データを生み出す仕組みの性質は変わらない」と考えるからである。もしそう考えてよいなら, 異なる時点の観測値を「同じ仕組みから生まれた複数のデータ」とみなして, 平均や相関を推定できる。この「性質が時間を通じて変わらない」という仮定が<strong>定常性</strong>である。</p>
+<p>この点を, 平均を例にもう少し正確に述べておく。時点 <span class="math inline">\(t\)</span> の平均 <span class="math inline">\(\mathrm{E}[X_t]\)</span> は, 「時点 <span class="math inline">\(t\)</span> に起こりえたすべての値」についての平均 (<strong>アンサンブル平均</strong>) である。これに対して, データから計算できる標本平均 <span class="math inline">\(\bar x = (x_1 + \cdots + x_n)/n\)</span> は, 1本の系列を時間の方向に平均したもの (<strong>時間平均</strong>) であり, 概念としては別物である。両者を結びつけるには, 2つの条件が必要になる。</p>
+<ol type="1">
+<li><strong>定常性</strong>: 平均が時点によらず一定 (<span class="math inline">\(\mathrm{E}[X_t] = \mu\)</span>) でなければ, 時間平均が推定する「1つの値」がそもそも存在しない。</li>
+<li><strong>エルゴード性</strong>: 標本の長さ <span class="math inline">\(n\)</span> を大きくすると, 時間平均が <span class="math inline">\(\mu\)</span> に近づく。定常でも, この性質を持たない過程がある (<a class="quarto-xref" href="a3-math-prelim.html#sec-math-process"><span>§ C.2</span></a> の例)。</li>
+</ol>
+<p>本ノートで扱う定常なモデル (ARMA など) は, どれもエルゴード性を持つ。自己共分散 <span class="math inline">\(\gamma(h)\)</span> が <span class="math inline">\(h \to \infty\)</span> で 0 に近づけば (遠く離れた値どうしの相関が消えれば), 平均についてのエルゴード性が成り立つ。1本の系列からでも統計的な推測ができるのは, この2つの性質のおかげである。</p>
+</section>
+<section class="level2" data-number="2.2" id="sec-mean-acvf">
+<h2 class="anchored" data-anchor-id="sec-mean-acvf" data-number="2.2"><span class="header-section-number">2.2</span> 平均関数と自己共分散関数</h2>
+<p>時系列のモデルとして, 時点 <span class="math inline">\(t\)</span> ごとに確率変数 <span class="math inline">\(X_t\)</span> が並んだもの <span class="math inline">\(\{X_t\}\)</span> (<strong>確率過程</strong>) を考える。確率変数の分布の特徴を「中心」(平均) と「ばらつき」(分散) で要約するのと同じように, 時系列では次の2つで要約する。</p>
+<p><span id="eq-mean-acvf"><span class="math display">\[
+\mu_X(t) = \mathrm{E}[X_t], \qquad
+\gamma_X(t, s) = \mathrm{Cov}[X_t, X_s]
+\tag{2.1}\]</span></span></p>
+<p><span class="math inline">\(\mu_X(t)\)</span> を<strong>平均関数</strong>, <span class="math inline">\(\gamma_X(t,s)\)</span> を<strong>自己共分散関数</strong>と呼ぶ。自己共分散関数は, 時点 <span class="math inline">\(t\)</span> と時点 <span class="math inline">\(s\)</span> の値がどの程度一緒に動くかを表す。<span class="math inline">\(t = s\)</span> のときは分散 <span class="math inline">\(\mathrm{Var}[X_t]\)</span> になる。平均・分散・自己共分散 (自己相関) をまとめて, 時系列の<strong>2次の特性</strong>と呼ぶ。</p>
+</section>
+<section class="level2" data-number="2.3" id="sec-def-stationarity">
+<h2 class="anchored" data-anchor-id="sec-def-stationarity" data-number="2.3"><span class="header-section-number">2.3</span> 定常性</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>定義: 弱定常性
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>時系列 <span class="math inline">\(\{X_t\}\)</span> が次の2つを満たすとき, <strong>弱定常</strong> (weakly stationary) であるという。</p>
+<ol type="1">
+<li>平均 <span class="math inline">\(\mu_X(t)\)</span> が時点 <span class="math inline">\(t\)</span> によらず一定である。</li>
+<li>自己共分散 <span class="math inline">\(\gamma_X(t+h, t)\)</span> が, 時点 <span class="math inline">\(t\)</span> によらず, 時点の差 (ラグ) <span class="math inline">\(h\)</span> だけで決まる。</li>
+</ol>
+</div>
+</div>
+<p>言葉で言えば, 「平均の水準も, 前後の値の結びつきの強さも, いつ測っても同じ」ということである。分散 (<span class="math inline">\(h=0\)</span> の場合) も時点によらず一定になる。</p>
+<p>これより強い条件として, 「任意の時点の組の同時分布が, 時間をずらしても変わらない」ことを<strong>強定常</strong> (strictly stationary) という。強定常は分布全体についての条件, 弱定常は平均と共分散だけについての条件である。時系列解析で単に「定常」と言えば, 通常は弱定常を指す。</p>
+<p>定常でない時系列を<strong>非定常</strong>という。非定常になる典型的な原因は次のとおりである。</p>
+<ul>
+<li><strong>確定的なトレンド</strong>がある (例: <span class="math inline">\(X_t = a + bt + \epsilon_t\)</span>)。トレンドを取り除けば定常になる場合を<strong>トレンド定常</strong>という。</li>
+<li><strong>確率的なトレンド</strong>がある (例: ランダムウォーク, 単位根過程。第5章)。</li>
+<li>分散が時間とともに変化する, 構造変化がある, など。</li>
+</ul>
+<p>第1章の <a class="quarto-xref" href="01-stylized-facts.html#fig-nk-price-ret">図 <span>1.1</span></a> で見たとおり, 株価の水準は非定常であるが, 収益率は (近似的に) 定常とみなせる。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 強定常と弱定常の関係
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<div class="callout-body-container callout-body">
+<ul>
+<li>強定常で, 分散が有限 (<span class="math inline">\(\mathrm{E}[X_t^2] &lt; \infty\)</span>) なら, 弱定常である。</li>
+<li>逆に, 弱定常でも強定常とは限らない。例えば <span class="math inline">\(\{Z_t\}\)</span> を独立な標準正規確率変数の列として <span class="math display">\[
+X_t = \begin{cases} Z_t &amp; (t \text{ が偶数}) \\ (Z_{t-1}^2 - 1)/\sqrt{2} &amp; (t \text{ が奇数}) \end{cases}
+\]</span> とすると, <span class="math inline">\(\{X_t\}\)</span> は平均 0, 分散 1 で互いに無相関 (弱定常) だが, <span class="math inline">\(t\)</span> の偶奇によって分布の形が異なる (偶数の時点は正規分布, 奇数の時点はカイ2乗分布を平行移動したもの) ので, 強定常ではない。また, 奇数時点の <span class="math inline">\(X_t\)</span> は直前の <span class="math inline">\(X_{t-1}\)</span> から完全に決まるので, 独立でもない。</li>
+<li>独立同一分布 (iid) の系列は強定常である。</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="level2" data-number="2.4" id="sec-acf">
+<h2 class="anchored" data-anchor-id="sec-acf" data-number="2.4"><span class="header-section-number">2.4</span> 自己相関関数</h2>
+<p>定常な時系列では, 自己共分散はラグ <span class="math inline">\(h\)</span> だけの関数になるので, <span class="math inline">\(\gamma_X(h) = \mathrm{Cov}[X_{t+h}, X_t]\)</span> と書ける。これを分散 <span class="math inline">\(\gamma_X(0)\)</span> で割ったもの</p>
+<p><span id="eq-acf"><span class="math display">\[
+\rho_X(h) = \frac{\gamma_X(h)}{\gamma_X(0)} = \mathrm{Cor}[X_{t+h}, X_t]
+\tag{2.2}\]</span></span></p>
+<p>を<strong>自己相関関数</strong> (autocorrelation function, ACF) と呼ぶ。<span class="math inline">\(\rho_X(h)\)</span> は, <span class="math inline">\(h\)</span> 期離れた2つの値の相関係数であり, <span class="math inline">\(-1\)</span> から <span class="math inline">\(1\)</span> の値をとる。<span class="math inline">\(\rho_X(0) = 1\)</span> であり, <span class="math inline">\(\rho_X(h) = \rho_X(-h)\)</span> (左右対称) なので, 通常は <span class="math inline">\(h = 1, 2, \ldots\)</span> についてだけ見ればよい。</p>
+<section class="level3" data-number="2.4.1" id="標本自己相関関数">
+<h3 class="anchored" data-anchor-id="標本自己相関関数" data-number="2.4.1"><span class="header-section-number">2.4.1</span> 標本自己相関関数</h3>
+<p>実際のデータ <span class="math inline">\(x_1, \ldots, x_n\)</span> からは, 次の<strong>標本自己相関関数</strong> (標本 ACF) で <span class="math inline">\(\rho(h)\)</span> を推定する。</p>
+<p><span id="eq-sample-acf"><span class="math display">\[
+\hat\rho(h) = \frac{\hat\gamma(h)}{\hat\gamma(0)}, \qquad
+\hat\gamma(h) = \frac{1}{n}\sum_{t=1}^{n-h}(x_{t+h} - \bar x)(x_t - \bar x)
+\tag{2.3}\]</span></span></p>
+<p>ここで <span class="math inline">\(\bar x\)</span> は標本平均である。標本 ACF をラグ <span class="math inline">\(h\)</span> に対して棒グラフで描いたものを<strong>コレログラム</strong>と呼ぶ。第1章の ACF の図はすべてコレログラムである。</p>
+<p>標本 ACF は, データが定常でなくても計算はできる。ただし, その場合は「ラグ <span class="math inline">\(h\)</span> の相関」という意味を持たない。それでも, 標本 ACF の形から非定常性の手がかりが得られる。<a class="quarto-xref" href="#fig-ap-acf">図 <span>2.1</span></a> は, 航空旅客数データ (AirPassengers) をトレンドと季節成分に分解し, それぞれの標本 ACF を描いたものである。トレンド成分の ACF はゆっくりと減衰し, 季節成分の ACF は 12 か月周期で波打つ。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a>ap_decomp <span class="ot">&lt;-</span> <span class="fu">decompose</span>(AirPassengers, <span class="at">type =</span> <span class="st">"multiplicative"</span>)</span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a><span class="fu">plot_acf</span>(<span class="fu">na.omit</span>(ap_decomp<span class="sc">$</span>trend), <span class="at">lag_max =</span> <span class="dv">36</span>, <span class="at">title =</span> <span class="st">"トレンド成分"</span>) <span class="sc">|</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>  <span class="fu">plot_acf</span>(ap_decomp<span class="sc">$</span>seasonal, <span class="at">lag_max =</span> <span class="dv">36</span>, <span class="at">title =</span> <span class="st">"季節成分"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-ap-acf">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ap-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="02-stationarity_files/figure-html/fig-ap-acf-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ap-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 2.1: AirPassengers (月次) のトレンド成分 (左) と季節成分 (右) の標本 ACF
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="2.5" id="sec-basic-processes">
+<h2 class="anchored" data-anchor-id="sec-basic-processes" data-number="2.5"><span class="header-section-number">2.5</span> 基本的な確率過程</h2>
+<p>時系列モデルの部品となる, 基本的な確率過程を見ておく。以下, 図の黒い棒は 500 個の人工データから計算した標本 ACF, 赤い点は理論上の ACF である。</p>
+<section class="level3" data-number="2.5.1" id="iid-ノイズと白色ノイズ">
+<h3 class="anchored" data-anchor-id="iid-ノイズと白色ノイズ" data-number="2.5.1"><span class="header-section-number">2.5.1</span> iid ノイズと白色ノイズ</h3>
+<p>互いに独立で同じ分布に従う (iid) 平均 0, 分散 <span class="math inline">\(\sigma^2\)</span> の確率変数の列を <strong>iid ノイズ</strong>といい, <span class="math inline">\(\{X_t\} \sim \mathrm{IID}(0, \sigma^2)\)</span> と書く。</p>
+<p>これより弱く, 「平均 0, 分散 <span class="math inline">\(\sigma^2\)</span> で, <strong>互いに無相関</strong>」な確率変数の列を<strong>白色ノイズ</strong> (ホワイトノイズ) といい, <span class="math inline">\(\{X_t\} \sim \mathrm{WN}(0, \sigma^2)\)</span> と書く。白色ノイズの ACF は, すべてのラグ <span class="math inline">\(h \neq 0\)</span> で 0 である。</p>
+<p>iid ノイズは白色ノイズであるが, 逆は成り立たない。<strong>無相関でも独立とは限らない</strong>からである。この違いは, 第1章で見たボラティリティ・クラスタリングを理解する鍵になる (<a class="quarto-xref" href="#sec-noise-test"><span>§ 2.6</span></a>)。</p>
+</section>
+<section class="level3" data-number="2.5.2" id="ランダムウォーク">
+<h3 class="anchored" data-anchor-id="ランダムウォーク" data-number="2.5.2"><span class="header-section-number">2.5.2</span> ランダムウォーク</h3>
+<p>iid ノイズ <span class="math inline">\(\{X_t\}\)</span> を足し上げた <span class="math inline">\(S_t = X_1 + X_2 + \cdots + X_t\)</span> を<strong>ランダムウォーク</strong>と呼ぶ。<span class="math inline">\(S_t = S_{t-1} + X_t\)</span> と書けるので, 「前の値に, 予測できないショックが加わる」過程である。分散は <span class="math inline">\(\mathrm{Var}[S_t] = \sigma^2 t\)</span> と時間とともに大きくなるので, ランダムウォークは定常ではない。株価の対数がランダムウォークに従う, というのは, 対数収益率が iid ノイズであることと同じである。</p>
+</section>
+<section class="level3" data-number="2.5.3" id="ma1-過程と-ar1-過程">
+<h3 class="anchored" data-anchor-id="ma1-過程と-ar1-過程" data-number="2.5.3"><span class="header-section-number">2.5.3</span> MA(1) 過程と AR(1) 過程</h3>
+<p>白色ノイズ <span class="math inline">\(\{Z_t\} \sim \mathrm{WN}(0, \sigma^2)\)</span> を部品にして, 次の2つの過程を作る。</p>
+<p><span id="eq-ma1-ar1"><span class="math display">\[
+\text{MA(1)}: \ X_t = Z_t + \theta Z_{t-1}, \qquad
+\text{AR(1)}: \ X_t = \phi X_{t-1} + Z_t \ \ (|\phi| &lt; 1)
+\tag{2.4}\]</span></span></p>
+<p><strong>MA(1) 過程</strong> (1次の移動平均過程) は, 今期と前期のショックの加重和である。今期の値と1期前の値は <span class="math inline">\(Z_{t-1}\)</span> を共有するので相関するが, 2期以上離れると共有するショックがなくなり, 相関は 0 になる。</p>
+<p><strong>AR(1) 過程</strong> (1次の自己回帰過程) は, 前期の値の <span class="math inline">\(\phi\)</span> 倍に新しいショックが加わる過程である。過去の値の影響は <span class="math inline">\(\phi, \phi^2, \phi^3, \ldots\)</span> と少しずつ弱まりながら, ずっと残る。</p>
+<p><span id="eq-acf-ma1-ar1"><span class="math display">\[
+\begin{aligned}
+\text{MA(1)}&amp;: \ \rho(1) = \frac{\theta}{1 + \theta^2}, \ \ \rho(h) = 0 \ (h \geq 2) \\
+\text{AR(1)}&amp;: \ \rho(h) = \phi^h \ \ (h \geq 1)
+\end{aligned}
+\tag{2.5}\]</span></span></p>
+<p>つまり, <strong>MA(1) の ACF はラグ1の後でぱったり 0 になり, AR(1) の ACF は指数的にゆっくり減衰する</strong>。<a class="quarto-xref" href="#fig-basic">図 <span>2.2</span></a> で確かめられる。この「ACF の形からモデルの見当をつける」考え方は, 第3章の ARMA モデルの同定で中心的な役割を果たす。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb2-2"><a aria-hidden="true" href="#cb2-2" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb2-3"><a aria-hidden="true" href="#cb2-3" tabindex="-1"></a>rw <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(z)</span>
+<span id="cb2-4"><a aria-hidden="true" href="#cb2-4" tabindex="-1"></a>x_ma1 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ma =</span> <span class="fl">0.8</span>), <span class="at">n =</span> n)</span>
+<span id="cb2-5"><a aria-hidden="true" href="#cb2-5" tabindex="-1"></a>x_ar1 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ar =</span> <span class="fl">0.8</span>), <span class="at">n =</span> n)</span>
+<span id="cb2-6"><a aria-hidden="true" href="#cb2-6" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="cf">function</span>(x, title) {</span>
+<span id="cb2-7"><a aria-hidden="true" href="#cb2-7" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">tibble</span>(<span class="at">t =</span> <span class="fu">seq_along</span>(x), <span class="at">x =</span> <span class="fu">as.numeric</span>(x)), <span class="fu">aes</span>(t, x)) <span class="sc">+</span></span>
+<span id="cb2-8"><a aria-hidden="true" href="#cb2-8" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">title =</span> title)</span>
+<span id="cb2-9"><a aria-hidden="true" href="#cb2-9" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a aria-hidden="true" href="#cb2-10" tabindex="-1"></a>(<span class="fu">path</span>(z, <span class="st">"白色ノイズ"</span>) <span class="sc">|</span> <span class="fu">compare_acf</span>(z)) <span class="sc">/</span></span>
+<span id="cb2-11"><a aria-hidden="true" href="#cb2-11" tabindex="-1"></a>  (<span class="fu">path</span>(rw, <span class="st">"ランダムウォーク"</span>) <span class="sc">|</span> <span class="fu">plot_acf</span>(rw, <span class="dv">20</span>)) <span class="sc">/</span></span>
+<span id="cb2-12"><a aria-hidden="true" href="#cb2-12" tabindex="-1"></a>  (<span class="fu">path</span>(x_ma1, <span class="st">"MA(1), θ = 0.8"</span>) <span class="sc">|</span> <span class="fu">compare_acf</span>(x_ma1, <span class="at">ma =</span> <span class="fl">0.8</span>)) <span class="sc">/</span></span>
+<span id="cb2-13"><a aria-hidden="true" href="#cb2-13" tabindex="-1"></a>  (<span class="fu">path</span>(x_ar1, <span class="st">"AR(1), φ = 0.8"</span>) <span class="sc">|</span> <span class="fu">compare_acf</span>(x_ar1, <span class="at">ar =</span> <span class="fl">0.8</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-basic">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-basic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="02-stationarity_files/figure-html/fig-basic-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-basic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 2.2: 基本的な確率過程のサンプルパス (左) と ACF (右, 黒: 標本, 赤: 理論)。n = 500, θ = φ = 0.8
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>ランダムウォークの標本 ACF は 1 に近い値からゆっくりとしか下がらない。これは非定常な系列 (トレンドを持つ系列) に典型的な形で, 株価の水準の ACF (第1章) とよく似ている。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-3-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 基本的な過程の自己共分散関数の導出
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-3-contents callout-collapse collapse" id="callout-3">
+<div class="callout-body-container callout-body">
+<p>以下 <span class="math inline">\(\{Z_t\} \sim \mathrm{WN}(0, \sigma^2)\)</span> とする。</p>
+<p><strong>iid ノイズ・白色ノイズ</strong>: <span class="math inline">\(\gamma(0) = \sigma^2\)</span>, <span class="math inline">\(\gamma(h) = 0 \ (h \neq 0)\)</span>。平均と自己共分散が時点によらないので弱定常である。</p>
+<p><strong>ランダムウォーク</strong> <span class="math inline">\(S_t = X_1 + \cdots + X_t\)</span> (<span class="math inline">\(\{X_t\} \sim \mathrm{IID}(0, \sigma^2)\)</span>, <span class="math inline">\(S_0 = 0\)</span>): <span class="math inline">\(\mathrm{E}[S_t] = 0\)</span>, <span class="math inline">\(h \geq 0\)</span> に対して <span class="math display">\[
+\gamma_S(t+h, t) = \mathrm{Cov}[S_t + X_{t+1} + \cdots + X_{t+h}, \ S_t] = \mathrm{Var}[S_t] = \sigma^2 t.
+\]</span> 自己共分散がラグ <span class="math inline">\(h\)</span> だけでなく時点 <span class="math inline">\(t\)</span> にも依存するので, <span class="math inline">\(\{S_t\}\)</span> は弱定常ではない。</p>
+<p><strong>MA(1)</strong>: <span class="math inline">\(\gamma(0) = \mathrm{Var}[Z_t + \theta Z_{t-1}] = \sigma^2(1 + \theta^2)\)</span>, <span class="math inline">\(\gamma(1) = \mathrm{Cov}[Z_{t+1} + \theta Z_t, \ Z_t + \theta Z_{t-1}] = \theta\sigma^2\)</span> (共通する <span class="math inline">\(Z_t\)</span> の項だけが残る), <span class="math inline">\(|h| \geq 2\)</span> では共通する項がないので <span class="math inline">\(\gamma(h) = 0\)</span>。</p>
+<p><strong>AR(1)</strong> (<span class="math inline">\(|\phi| &lt; 1\)</span>): 代入を繰り返すと <span class="math inline">\(X_t = Z_t + \phi Z_{t-1} + \phi^2 Z_{t-2} + \cdots\)</span> と書ける。これより <span class="math display">\[
+\gamma(0) = \sigma^2(1 + \phi^2 + \phi^4 + \cdots) = \frac{\sigma^2}{1 - \phi^2}, \qquad
+\gamma(h) = \phi^{|h|}\gamma(0).
+\]</span> あるいは, <span class="math inline">\(X_{t+h} = \phi X_{t+h-1} + Z_{t+h}\)</span> の両辺に <span class="math inline">\(X_t\)</span> を掛けて期待値をとると, <span class="math inline">\(Z_{t+h}\)</span> は <span class="math inline">\(X_t\)</span> と無相関 (<span class="math inline">\(h \geq 1\)</span>) なので <span class="math inline">\(\gamma(h) = \phi\gamma(h-1)\)</span> が得られ, ここからも <span class="math inline">\(\rho(h) = \phi^h\)</span> が分かる。</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-4-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: ランダムウォーク仮説の種類
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-4-contents callout-collapse collapse" id="callout-4">
+<div class="callout-body-container callout-body">
+<p>株価の対数 <span class="math inline">\(p_t\)</span> が <span class="math inline">\(p_t = p_{t-1} + \mu + \epsilon_t\)</span> に従うという「ランダムウォーク仮説」には, 撹乱項 <span class="math inline">\(\{\epsilon_t\}\)</span> にどこまで強い仮定を置くかによって, 次の3段階がある <span class="citation" data-cites="campbell1997">(<a href="references.html#ref-campbell1997" role="doc-biblioref">Campbell et al., 1997</a>)</span>。</p>
+<ol type="1">
+<li><strong>RW1</strong>: <span class="math inline">\(\{\epsilon_t\}\)</span> は iid (独立で同一分布)。</li>
+<li><strong>RW2</strong>: <span class="math inline">\(\{\epsilon_t\}\)</span> は独立 (同一分布とは限らない。分散が時間とともに変わってもよい)。</li>
+<li><strong>RW3</strong>: <span class="math inline">\(\{\epsilon_t\}\)</span> は無相関 (白色ノイズ)。</li>
+</ol>
+<p>上ほど強い仮定である。第1章で見たように, 実際の株価収益率は「ほぼ無相関」(RW3 とは整合的) だが, ボラティリティ・クラスタリングがあるので「独立」(RW1) とは言えない。</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="2.6" id="sec-noise-test">
+<h2 class="anchored" data-anchor-id="sec-noise-test" data-number="2.6"><span class="header-section-number">2.6</span> ノイズの検定</h2>
+<p>モデルを当てはめた後の残差が「もう予測できる構造を残していない」こと, つまりノイズであることを確かめたい場面は多い。標本 ACF を使った検定を2つ紹介する。</p>
+<section class="level3" data-number="2.6.1" id="個々のラグの検定">
+<h3 class="anchored" data-anchor-id="個々のラグの検定" data-number="2.6.1"><span class="header-section-number">2.6.1</span> 個々のラグの検定</h3>
+<p>系列が iid ノイズなら, 標本自己相関 <span class="math inline">\(\hat\rho(1), \hat\rho(2), \ldots\)</span> は, 近似的に平均 0, 分散 <span class="math inline">\(1/n\)</span> の正規分布に従う。したがって, 標本自己相関の約 95% は <span class="math inline">\(\pm 1.96/\sqrt{n}\)</span> の範囲に入るはずである。コレログラムの点線はこの範囲を示している。</p>
+<p>ただし, 20個のラグを見れば, iid ノイズでも平均して1個くらいは点線を超える。1つのラグだけが点線をわずかに超えていても, それだけで「自己相関がある」と判断するのは早い。</p>
+</section>
+<section class="level3" data-number="2.6.2" id="かばん検定-ljungbox-検定">
+<h3 class="anchored" data-anchor-id="かばん検定-ljungbox-検定" data-number="2.6.2"><span class="header-section-number">2.6.2</span> かばん検定 (Ljung–Box 検定)</h3>
+<p>複数のラグをまとめて検定するのが<strong>かばん検定</strong> (portmanteau test) である。帰無仮説は「ラグ 1 から <span class="math inline">\(h\)</span> までの自己相関がすべて 0」である。</p>
+<p><span id="eq-ljung-box"><span class="math display">\[
+Q = n(n+2)\sum_{j=1}^{h}\frac{\hat\rho(j)^2}{n - j}
+\tag{2.6}\]</span></span></p>
+<p><span class="math inline">\(Q\)</span> は, 標本自己相関の2乗を (重みをつけて) 足し合わせたもので, 自己相関が全体として大きいほど大きくなる。帰無仮説の下で <span class="math inline">\(Q\)</span> は近似的に自由度 <span class="math inline">\(h\)</span> のカイ2乗分布に従う <span class="citation" data-cites="ljungbox1978">(<a href="references.html#ref-ljungbox1978" role="doc-biblioref">Ljung &amp; Box, 1978</a>)</span>。この検定は <span class="citation" data-cites="boxpierce1970">Box and Pierce (<a href="references.html#ref-boxpierce1970" role="doc-biblioref">1970</a>)</span> の検定を小標本向けに改良したものである。<span class="math inline">\(h\)</span> は分析者が決めるが, <span class="math inline">\(h \approx \ln(n)\)</span> 程度がよいとされる <span class="citation" data-cites="tsay2013">(<a href="references.html#ref-tsay2013" role="doc-biblioref">Tsay, 2013</a>)</span>。</p>
+</section>
+<section class="level3" data-number="2.6.3" id="無相関だが独立でない系列-arch1">
+<h3 class="anchored" data-anchor-id="無相関だが独立でない系列-arch1" data-number="2.6.3"><span class="header-section-number">2.6.3</span> 無相関だが独立でない系列: ARCH(1)</h3>
+<p>かばん検定は「無相関かどうか」を調べるもので, 「独立かどうか」までは分からない。この点を, 次の <strong>ARCH(1) モデル</strong>で確かめよう。</p>
+<p><span id="eq-arch1"><span class="math display">\[
+u_t = \sigma_t \epsilon_t, \qquad \sigma_t^2 = \alpha_0 + \alpha_1 u_{t-1}^2
+\tag{2.7}\]</span></span></p>
+<p>ここで <span class="math inline">\(\{\epsilon_t\}\)</span> は iid 標準正規である。今期の変動の大きさ <span class="math inline">\(\sigma_t\)</span> が前期の変動の大きさ <span class="math inline">\(u_{t-1}^2\)</span> で決まるので, 大きな変動の後には大きな変動が続く。一方, 上がるか下がるか (<span class="math inline">\(\epsilon_t\)</span> の符号) は予測できない。このため <span class="math inline">\(\{u_t\}\)</span> は<strong>無相関 (白色ノイズ) だが独立ではない</strong>。</p>
+<p><a class="quarto-xref" href="#fig-arch1">図 <span>2.3</span></a> と <a class="quarto-xref" href="#tbl-lb">表 <span>2.1</span></a> を見ると, ARCH(1) の人工データは原系列の Ljung–Box 検定では棄却されないが, 2乗系列に同じ検定を当てると (<strong>McLeod–Li 検定</strong>, <span class="citation" data-cites="mcleodli1983">McLeod and Li (<a href="references.html#ref-mcleodli1983" role="doc-biblioref">1983</a>)</span>) はっきり棄却される。実際の日経平均・ドル円の収益率も, ARCH(1) と同じパターンを示す。第1章で見たボラティリティ・クラスタリングは, まさにこの「無相関だが独立でない」構造である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" href="#cb3-1" tabindex="-1"></a>alpha0 <span class="ot">&lt;-</span> <span class="fl">0.2</span>; alpha1 <span class="ot">&lt;-</span> <span class="fl">0.7</span></span>
+<span id="cb3-2"><a aria-hidden="true" href="#cb3-2" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb3-3"><a aria-hidden="true" href="#cb3-3" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n)</span>
+<span id="cb3-4"><a aria-hidden="true" href="#cb3-4" tabindex="-1"></a>u[<span class="dv">1</span>] <span class="ot">&lt;-</span> e[<span class="dv">1</span>] <span class="sc">*</span> <span class="fu">sqrt</span>(alpha0 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> alpha1))</span>
+<span id="cb3-5"><a aria-hidden="true" href="#cb3-5" tabindex="-1"></a><span class="cf">for</span> (t <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>n) u[t] <span class="ot">&lt;-</span> e[t] <span class="sc">*</span> <span class="fu">sqrt</span>(alpha0 <span class="sc">+</span> alpha1 <span class="sc">*</span> u[t <span class="sc">-</span> <span class="dv">1</span>]<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-6"><a aria-hidden="true" href="#cb3-6" tabindex="-1"></a><span class="fu">path</span>(u, <span class="cn">NULL</span>) <span class="sc">/</span> <span class="fu">plot_acf_sq_abs</span>(u, <span class="at">lag_max =</span> <span class="dv">20</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-arch1">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arch1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="02-stationarity_files/figure-html/fig-arch1-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arch1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 2.3: ARCH(1) の人工データ (α0 = 0.2, α1 = 0.7, n = 500)。上: サンプルパス, 下: 原系列・2乗・絶対値の標本 ACF
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" href="#cb4-1" tabindex="-1"></a>nk <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"nikkei225_daily"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a aria-hidden="true" href="#cb4-2" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2000-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a aria-hidden="true" href="#cb4-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ret =</span> <span class="fu">log_return</span>(close)) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
+<span id="cb4-4"><a aria-hidden="true" href="#cb4-4" tabindex="-1"></a>fx <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"usdjpy_daily"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a aria-hidden="true" href="#cb4-5" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2000-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a aria-hidden="true" href="#cb4-6" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ret =</span> <span class="fu">log_return</span>(usdjpy)) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
+<span id="cb4-7"><a aria-hidden="true" href="#cb4-7" tabindex="-1"></a>lb_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x, name) {</span>
+<span id="cb4-8"><a aria-hidden="true" href="#cb4-8" tabindex="-1"></a>  h <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">log</span>(<span class="fu">length</span>(x)))</span>
+<span id="cb4-9"><a aria-hidden="true" href="#cb4-9" tabindex="-1"></a>  <span class="fu">tibble</span>(系列 <span class="ot">=</span> name, <span class="at">n =</span> <span class="fu">length</span>(x), <span class="at">h =</span> h,</span>
+<span id="cb4-10"><a aria-hidden="true" href="#cb4-10" tabindex="-1"></a>         <span class="st">`</span><span class="at">原系列</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">Box.test</span>(x, <span class="at">lag =</span> h, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb4-11"><a aria-hidden="true" href="#cb4-11" tabindex="-1"></a>         <span class="st">`</span><span class="at">2乗系列 (McLeod–Li)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">Box.test</span>(x<span class="sc">^</span><span class="dv">2</span>, <span class="at">lag =</span> h, <span class="at">type =</span> <span class="st">"Ljung-Box"</span>)<span class="sc">$</span>p.value)</span>
+<span id="cb4-12"><a aria-hidden="true" href="#cb4-12" tabindex="-1"></a>}</span>
+<span id="cb4-13"><a aria-hidden="true" href="#cb4-13" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb4-14"><a aria-hidden="true" href="#cb4-14" tabindex="-1"></a>  <span class="fu">lb_row</span>(z,      <span class="st">"白色ノイズ (人工データ)"</span>),</span>
+<span id="cb4-15"><a aria-hidden="true" href="#cb4-15" tabindex="-1"></a>  <span class="fu">lb_row</span>(u,      <span class="st">"ARCH(1) (人工データ)"</span>),</span>
+<span id="cb4-16"><a aria-hidden="true" href="#cb4-16" tabindex="-1"></a>  <span class="fu">lb_row</span>(nk<span class="sc">$</span>ret, <span class="st">"日経平均 日次収益率"</span>),</span>
+<span id="cb4-17"><a aria-hidden="true" href="#cb4-17" tabindex="-1"></a>  <span class="fu">lb_row</span>(fx<span class="sc">$</span>ret, <span class="st">"ドル円 日次収益率"</span>)</span>
+<span id="cb4-18"><a aria-hidden="true" href="#cb4-18" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-19"><a aria-hidden="true" href="#cb4-19" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-lb">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 2.1: Ljung–Box 検定の p 値。h はおおむね ln(n)。p 値が小さいほど「自己相関なし」が棄却される
+</figcaption>
+<div aria-describedby="tbl-lb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">系列</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">h</th>
+<th style="text-align: right;">原系列</th>
+<th style="text-align: right;">2乗系列 (McLeod–Li)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">白色ノイズ (人工データ)</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">0.331</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARCH(1) (人工データ)</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.571</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">日経平均 日次収益率</td>
+<td style="text-align: right;">6570</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ドル円 日次収益率</td>
+<td style="text-align: right;">6721</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.472</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-5-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: ARCH(1) のモーメント
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-5-contents callout-collapse collapse" id="callout-5">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(0 \leq \alpha_1 &lt; 1\)</span> のとき, ARCH(1) 過程 <span class="math inline">\(\{u_t\}\)</span> について次が成り立つ。</p>
+<ul>
+<li><span class="math inline">\(\mathrm{E}[u_t] = 0\)</span>, <span class="math inline">\(\mathrm{Var}[u_t] = \alpha_0 / (1 - \alpha_1)\)</span>, <span class="math inline">\(\mathrm{Cov}[u_{t+h}, u_t] = 0 \ (h \geq 1)\)</span>。したがって白色ノイズである。</li>
+<li>しかし <span class="math inline">\(\mathrm{E}[u_t^2 \mid u_{t-1}] = \alpha_0 + \alpha_1 u_{t-1}^2\)</span> は <span class="math inline">\(u_{t-1}\)</span> に依存するので, 独立ではない。</li>
+<li>さらに <span class="math inline">\(\alpha_1^2 &lt; 1/3\)</span> のとき4次モーメントが存在し, 尖度は <span class="math display">\[
+\frac{\mathrm{E}[u_t^4]}{(\mathrm{E}[u_t^2])^2} = 3\,\frac{1 - \alpha_1^2}{1 - 3\alpha_1^2} &gt; 3
+\]</span> となる。<span class="math inline">\(\epsilon_t\)</span> が正規分布でも, <span class="math inline">\(u_t\)</span> の分布は正規分布より裾が厚くなる。ボラティリティ・クラスタリングと裾の厚さ (第1章) が, 1つのモデルで同時に説明できることになる。詳しくは第7章で扱う。</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="2.7" id="sec-linear-process">
+<h2 class="anchored" data-anchor-id="sec-linear-process" data-number="2.7"><span class="header-section-number">2.7</span> 線形過程</h2>
+<p>AR(1) 過程は <span class="math inline">\(X_t = Z_t + \phi Z_{t-1} + \phi^2 Z_{t-2} + \cdots\)</span> と, 過去の白色ノイズの加重和として書けた。一般に, 白色ノイズの加重和</p>
+<p><span id="eq-linear-process"><span class="math display">\[
+X_t = \sum_{j=0}^{\infty}\psi_j Z_{t-j}, \qquad \{Z_t\} \sim \mathrm{WN}(0, \sigma^2)
+\tag{2.8}\]</span></span></p>
+<p>で表される過程を<strong>線形過程</strong> (ここでは特に MA(<span class="math inline">\(\infty\)</span>) 過程) と呼ぶ。重み <span class="math inline">\(\psi_j\)</span> は, <span class="math inline">\(j\)</span> 期前のショックが今期の値にどれだけ影響するかを表す。</p>
+<p>線形過程が重要なのは, 次の <strong>Wold 分解</strong>による。「任意の弱定常過程は, 完全に予測できる (確定的な) 部分と, 線形過程 <a class="quarto-xref" href="#eq-linear-process">式 <span>2.8</span></a> の和として表せる」。つまり, 定常な時系列の自己相関の構造は, 本質的には「過去のショックの加重和」で表現できる。第3章の ARMA モデルは, この無限個の重み <span class="math inline">\(\psi_j\)</span> を少数のパラメータで表す方法である。</p>
+<p>数式を簡潔に書くために, <strong>後退シフト演算子</strong> (ラグ演算子) <span class="math inline">\(B\)</span> を <span class="math inline">\(BX_t = X_{t-1}\)</span> で定義する。<span class="math inline">\(B^k X_t = X_{t-k}\)</span> である。例えば AR(1) は <span class="math inline">\((1 - \phi B)X_t = Z_t\)</span>, MA(1) は <span class="math inline">\(X_t = (1 + \theta B)Z_t\)</span> と書ける。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-6-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 線形フィルターと周波数領域
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-6-contents callout-collapse collapse" id="callout-6">
+<div class="callout-body-container callout-body">
+<p>系列 <span class="math inline">\(\{X_t\}\)</span> から <span class="math inline">\(Y_t = \sum_k \psi_k X_{t-k}\)</span> を作る操作を (時不変な) <strong>線形フィルター</strong>と呼ぶ。線形過程は, 白色ノイズを入力とする線形フィルターの出力である。線形フィルターの性質は, 周波数領域 (スペクトル) で見ると分かりやすい。例えば, 入力のスペクトル密度を <span class="math inline">\(f_X(\lambda)\)</span> とすると, 出力のスペクトル密度は <span class="math inline">\(f_Y(\lambda) = |\Psi(e^{-i\lambda})|^2 f_X(\lambda)\)</span> となる (<span class="math inline">\(\Psi(e^{-i\lambda}) = \sum_k \psi_k e^{-ik\lambda}\)</span>)。詳しくは <span>付録 A</span> を参照。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level2 unnumbered" id="まとめ">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>時系列は1本しか観測できないので, 「性質が時間を通じて変わらない」という<strong>定常性</strong>の仮定が分析の出発点になる。</li>
+<li>定常な時系列の依存関係は<strong>自己相関関数</strong> (ACF) で要約でき, データからは<strong>標本 ACF</strong> (コレログラム) で推定する。</li>
+<li>MA(1) の ACF はラグ1の後で 0 になり, AR(1) の ACF は指数的に減衰する。非定常な系列の標本 ACF はゆっくりとしか減衰しない。</li>
+<li><strong>無相関と独立は違う</strong>。収益率は無相関に近いが, その2乗には強い自己相関がある。Ljung–Box 検定を原系列と2乗系列の両方に当てることで, この違いを確かめられる。</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="確認問題">
+<h2 class="unnumbered anchored" data-anchor-id="確認問題">確認問題</h2>
+<div class="ln-quiz">
+<ol type="1">
+<li>弱定常性の2つの条件を, 言葉で説明せよ。株価の水準が弱定常でないと考えられるのはなぜか。</li>
+<li>MA(1) 過程で <span class="math inline">\(\theta = 0.8\)</span> のとき, <span class="math inline">\(\rho(1)\)</span> はいくつか。<span class="math inline">\(\theta = 1/0.8 = 1.25\)</span> のときはどうか。何が分かるか。</li>
+<li>AR(1) 過程で <span class="math inline">\(\phi = 0.9\)</span> と <span class="math inline">\(\phi = 0.3\)</span> のとき, <span class="math inline">\(\rho(5)\)</span> はそれぞれいくつか。</li>
+<li>標本 ACF の20個のラグのうち1個だけが点線をわずかに超えていた。「自己相関がある」と結論してよいか。</li>
+<li>「日経平均の日次収益率の Ljung–Box 検定 (原系列) で帰無仮説が棄却されなければ, 収益率は独立である」という主張は正しいか。<a class="quarto-xref" href="#tbl-lb">表 <span>2.1</span></a> を使って説明せよ。</li>
+</ol>
+</div>
+</section>
+<section class="level2 unnumbered" id="この章の-r-演習">
+<h2 class="unnumbered anchored" data-anchor-id="この章の-r-演習">この章の R 演習</h2>
+<ul>
+<li>第1日 R 演習 (2)「定常性と自己相関関数 (ACF), ノイズの検定」(<a href="../lab/s01/stationarity.html">実行結果のページ</a>)</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="参考書の対応箇所">
+<h2 class="unnumbered anchored" data-anchor-id="参考書の対応箇所">参考書の対応箇所</h2>
+<ul>
+<li><span class="citation" data-cites="tsay2013">Tsay (<a href="references.html#ref-tsay2013" role="doc-biblioref">2013</a>)</span>, 第2章 (2.1〜2.2 節)</li>
+<li><span class="citation" data-cites="brockwell2016">Brockwell and Davis (<a href="references.html#ref-brockwell2016" role="doc-biblioref">2016</a>)</span>, 第1章, 第2章 (定常過程, ACF, ノイズの検定, Wold 分解)</li>
+<li><span class="citation" data-cites="okimoto2010">沖本 (<a href="references.html#ref-okimoto2010" role="doc-biblioref">2010</a>)</span>, 第1章</li>
+</ul>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" id="refs" role="list" style="display: none">
+<div class="csl-entry" id="ref-boxpierce1970" role="listitem">
+Box, G. E. P., &amp; Pierce, D. A. (1970). Distribution of residual autocorrelations in autoregressive-integrated moving average time series models. <em>Journal of the American Statistical Association</em>, <em>65</em>(332), 1509–1526.
+</div>
+<div class="csl-entry" id="ref-brockwell2016" role="listitem">
+Brockwell, P. J., &amp; Davis, R. A. (2016). <em>Introduction to Time Series and Forecasting</em> (3rd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-campbell1997" role="listitem">
+Campbell, J. Y., Lo, A. W., &amp; MacKinlay, A. C. (1997). <em>The Econometrics of Financial Markets</em>. Princeton University Press.
+</div>
+<div class="csl-entry" id="ref-ljungbox1978" role="listitem">
+Ljung, G. M., &amp; Box, G. E. P. (1978). On a measure of lack of fit in time series models. <em>Biometrika</em>, <em>65</em>(2), 297–303.
+</div>
+<div class="csl-entry" id="ref-mcleodli1983" role="listitem">
+McLeod, A. I., &amp; Li, W. K. (1983). Diagnostic checking <span>ARMA</span> time series models using squared-residual autocorrelations. <em>Journal of Time Series Analysis</em>, <em>4</em>(4), 269–273.
+</div>
+<div class="csl-entry" id="ref-tsay2013" role="listitem">
+Tsay, R. S. (2013). <em>An Introduction to Analysis of Financial Data with <span>R</span></em>. Wiley.
+</div>
+<div class="csl-entry" id="ref-okimoto2010" role="listitem">
+沖本竜義 (2010). 『計量時系列分析』朝倉書店.
+</div>
+</div>
+</section>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+<div class="nav-page nav-page-previous">
+<a aria-label="金融時系列データの特徴" class="pagination-link" href="./01-stylized-facts.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="ARMA モデル" class="pagination-link" href="./03-arma.html">
+<span class="nav-page-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>

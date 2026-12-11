@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>5  ARIMA モデルと単位根 – 金融時系列解析 レクチャーノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta content="./" name="quarto:offset"/>
+
+<link href="./04-trend-seasonality.html" rel="prev"/>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="ln.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar floating quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./05-arima-unitroot.html"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+<button aria-label="サーチ" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="ウェブサイト" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" id="quarto-sidebar">
+<div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="./">金融時系列解析 レクチャーノート</a>
+<div class="sidebar-tools-main">
+<a aria-label="R 演習 (スクリプトの実行結果)" class="quarto-navigation-tool px-1" href="./../lab/index.html" title="R 演習 (スクリプトの実行結果)"><i class="bi bi-code-square"></i></a>
+</div>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="サーチ"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第I部 一変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./01-stylized-facts.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./02-stationarity.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./03-arma.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./04-trend-seasonality.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="./05-arima-unitroot.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">時系列回帰</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">長期記憶と非線形モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第II部 多変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">VAR モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">共和分と誤差修正モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">多変量 GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第III部 状態空間モデルと新しい手法</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">状態空間モデル (1): 考え方とカルマンフィルター</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">状態空間モデル (2): 応用</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">生成モデルと時系列基盤モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./references.html">
+<span class="menu-text">参考文献</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">スペクトル解析</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">高頻度データ</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./a3-math-prelim.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">数学的準備</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav aria-labelledby="toc-title" class="toc-active" id="TOC" role="doc-toc">
+<h2 id="toc-title">目次</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#sec-stoch-trend" href="#sec-stoch-trend" id="toc-sec-stoch-trend"><span class="header-section-number">5.1</span> 確率的トレンドと確定的トレンド</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#単位根過程" href="#単位根過程" id="toc-単位根過程"><span class="header-section-number">5.1.1</span> 単位根過程</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-arima-model" href="#sec-arima-model" id="toc-sec-arima-model"><span class="header-section-number">5.2</span> ARIMA モデル</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#差分の次数の決め方" href="#差分の次数の決め方" id="toc-差分の次数の決め方"><span class="header-section-number">5.2.1</span> 差分の次数の決め方</a></li>
+<li><a class="nav-link" data-scroll-target="#arima-モデルによる予測" href="#arima-モデルによる予測" id="toc-arima-モデルによる予測"><span class="header-section-number">5.2.2</span> ARIMA モデルによる予測</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-sarima" href="#sec-sarima" id="toc-sec-sarima"><span class="header-section-number">5.3</span> SARIMA モデル</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#季節の次数の見分け方" href="#季節の次数の見分け方" id="toc-季節の次数の見分け方"><span class="header-section-number">5.3.1</span> 季節の次数の見分け方</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-auto-arima" href="#sec-auto-arima" id="toc-sec-auto-arima"><span class="header-section-number">5.4</span> モデル選択と自動化</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-cpi-forecast" href="#sec-cpi-forecast" id="toc-sec-cpi-forecast"><span class="header-section-number">5.5</span> 実データ: 日本の消費者物価指数の予測</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-unitroot-test" href="#sec-unitroot-test" id="toc-sec-unitroot-test"><span class="header-section-number">5.6</span> 単位根検定</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#dickeyfuller-検定" href="#dickeyfuller-検定" id="toc-dickeyfuller-検定"><span class="header-section-number">5.6.1</span> Dickey–Fuller 検定</a></li>
+<li><a class="nav-link" data-scroll-target="#拡張-df-adf-検定" href="#拡張-df-adf-検定" id="toc-拡張-df-adf-検定"><span class="header-section-number">5.6.2</span> 拡張 DF (ADF) 検定</a></li>
+<li><a class="nav-link" data-scroll-target="#確定項の選び方" href="#確定項の選び方" id="toc-確定項の選び方"><span class="header-section-number">5.6.3</span> 確定項の選び方</a></li>
+<li><a class="nav-link" data-scroll-target="#phillipsperron-検定と-kpss-検定" href="#phillipsperron-検定と-kpss-検定" id="toc-phillipsperron-検定と-kpss-検定"><span class="header-section-number">5.6.4</span> Phillips–Perron 検定と KPSS 検定</a></li>
+<li><a class="nav-link" data-scroll-target="#単位根検定の検出力" href="#単位根検定の検出力" id="toc-単位根検定の検出力"><span class="header-section-number">5.6.5</span> 単位根検定の検出力</a></li>
+<li><a class="nav-link" data-scroll-target="#検出力を高めた検定と構造変化" href="#検出力を高めた検定と構造変化" id="toc-検出力を高めた検定と構造変化"><span class="header-section-number">5.6.6</span> 検出力を高めた検定と構造変化</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-unitroot-data" href="#sec-unitroot-data" id="toc-sec-unitroot-data"><span class="header-section-number">5.7</span> 実データ: 日経平均・ドル円・日本の長期金利</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-bubble" href="#sec-bubble" id="toc-sec-bubble"><span class="header-section-number">5.8</span> バブルの検出</a></li>
+<li><a class="nav-link" data-scroll-target="#まとめ" href="#まとめ" id="toc-まとめ">まとめ</a></li>
+<li><a class="nav-link" data-scroll-target="#確認問題" href="#確認問題" id="toc-確認問題">確認問題</a></li>
+<li><a class="nav-link" data-scroll-target="#この章の-r-演習" href="#この章の-r-演習" id="toc-この章の-r-演習">この章の R 演習</a></li>
+<li><a class="nav-link" data-scroll-target="#文献案内" href="#文献案内" id="toc-文献案内">文献案内</a></li>
+<li><a class="nav-link" data-scroll-target="#参考書の対応箇所" href="#参考書の対応箇所" id="toc-参考書の対応箇所">参考書の対応箇所</a></li>
+</ul>
+</nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header"><nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./05-arima-unitroot.html"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-arima"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<p>第2章では, 定常性を時系列解析の出発点に置いた。しかし, 株価の水準, 為替レート, 金利, 物価指数など, 金融・経済の多くの時系列は明らかに定常ではない。第4章では, トレンドや季節性を「確定的な成分」として取り除く方法を学ぶ。この章では, もう1つの考え方, すなわち<strong>差分をとれば定常になる</strong>という見方 (確率的トレンド) を扱う。その代表が <strong>ARIMA モデル</strong>であり, 「データがどちらの見方に合うか」を調べるのが<strong>単位根検定</strong>である。章の最後では, 単位根検定を逆向きに使って<strong>資産価格のバブル</strong>を見つける方法も紹介する。</p>
+<section class="level2" data-number="5.1" id="sec-stoch-trend">
+<h2 class="anchored" data-anchor-id="sec-stoch-trend" data-number="5.1"><span class="header-section-number">5.1</span> 確率的トレンドと確定的トレンド</h2>
+<p>右上がりのトレンドをもつ時系列のモデルには, 大きく2つの考え方がある。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>定義: 2つのトレンド
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>確定的トレンド</strong> (トレンド定常): <span class="math inline">\(X_t = \alpha + \beta t + \eta_t\)</span>, ただし <span class="math inline">\(\{\eta_t\}\)</span> は定常 (例えば AR(1))。</li>
+<li><strong>確率的トレンド</strong> (差分定常): <span class="math inline">\(X_t = \beta + X_{t-1} + \epsilon_t\)</span>, ただし <span class="math inline">\(\{\epsilon_t\}\)</span> は定常。代表例は <span class="math inline">\(\{\epsilon_t\}\)</span> が白色ノイズのときの<strong>ドリフト付きランダムウォーク</strong>である。</li>
+</ul>
+</div>
+</div>
+<p>確定的トレンドのモデルは, 「時間の関数として決まった直線の周りを, 定常な揺らぎが上下する」と考える。これに対して確率的トレンドのモデルは, 「毎期の値は前期の値に平均 <span class="math inline">\(\beta\)</span> の増分と予測できないショックが加わったもの」と考える。後者を足し上げると <span class="math inline">\(X_t = X_0 + \beta t + \sum_{s=1}^{t}\epsilon_s\)</span> となり, 直線 <span class="math inline">\(\beta t\)</span> にショックの累積和が加わった形になる。どちらも平均的には傾き <span class="math inline">\(\beta\)</span> で増えていくので, 見た目は似ている (<a class="quarto-xref" href="#fig-trend-types">図 <span>5.1</span></a>)。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">500</span>; drift <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb1-4"><a aria-hidden="true" href="#cb1-4" tabindex="-1"></a>x_rwd   <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(drift <span class="sc">+</span> z)</span>
+<span id="cb1-5"><a aria-hidden="true" href="#cb1-5" tabindex="-1"></a>x_trend <span class="ot">&lt;-</span> drift <span class="sc">*</span> (<span class="dv">1</span><span class="sc">:</span>n) <span class="sc">+</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(z, <span class="fl">0.5</span>, <span class="at">method =</span> <span class="st">"recursive"</span>))</span>
+<span id="cb1-6"><a aria-hidden="true" href="#cb1-6" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">t =</span> <span class="dv">1</span><span class="sc">:</span>n,</span>
+<span id="cb1-7"><a aria-hidden="true" href="#cb1-7" tabindex="-1"></a>       <span class="st">`</span><span class="at">ドリフト付きランダムウォーク (確率的トレンド)</span><span class="st">`</span> <span class="ot">=</span> x_rwd,</span>
+<span id="cb1-8"><a aria-hidden="true" href="#cb1-8" tabindex="-1"></a>       <span class="st">`</span><span class="at">トレンド定常 (確定的トレンド + AR(1))</span><span class="st">`</span> <span class="ot">=</span> x_trend) <span class="sc">|&gt;</span></span>
+<span id="cb1-9"><a aria-hidden="true" href="#cb1-9" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>t) <span class="sc">|&gt;</span></span>
+<span id="cb1-10"><a aria-hidden="true" href="#cb1-10" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(t, value)) <span class="sc">+</span></span>
+<span id="cb1-11"><a aria-hidden="true" href="#cb1-11" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> drift, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb1-12"><a aria-hidden="true" href="#cb1-12" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb1-13"><a aria-hidden="true" href="#cb1-13" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> name, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb1-14"><a aria-hidden="true" href="#cb1-14" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-trend-types">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trend-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-trend-types-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trend-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.1: 同じ乱数から作った2つの人工データ (n = 500)。上: ドリフト付きランダムウォーク (確率的トレンド), 下: 直線 + AR(1) (確定的トレンド)。破線は直線 0.1t
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>2つのモデルは, 見た目は似ていても, 次の3点で本質的に異なる。</p>
+<ol type="1">
+<li><strong>ショックの持続性</strong>: 確定的トレンドのモデルでは, ショックの影響はやがて消え, 系列はトレンドの直線に戻ってくる。確率的トレンドのモデルでは, 一度起きたショックの影響は<strong>永久に残る</strong>。<a class="quarto-xref" href="#fig-trend-types">図 <span>5.1</span></a> の上の系列は, 直線から離れたまま戻ってこない。</li>
+<li><strong>予測の不確実性</strong>: 確定的トレンドのモデルでは, 遠い将来の予測誤差の分散は一定の値にとどまる。確率的トレンドのモデルでは, <span class="math inline">\(h\)</span> 期先の予測誤差の分散は <span class="math inline">\(h\)</span> に比例して大きくなり続ける。</li>
+<li><strong>定常化の方法</strong>: 確定的トレンドのモデルは, トレンドを回帰で取り除けば定常になる。確率的トレンドのモデルは, <strong>差分をとる</strong>と定常になる。逆の操作をすると問題が起きる。トレンド定常な系列の差分をとると不自然な MA 構造が生まれ, 単位根過程からトレンドを回帰で除いても非定常性は残る。</li>
+</ol>
+<p>金融への含意も大きい。例えば, 株価の対数が確率的トレンドをもつ (ランダムウォークに近い) なら, 大きな下落は「いずれ取り戻される一時的なもの」ではなく, 将来の水準を恒久的に引き下げる。<span class="citation" data-cites="nelsonplosser1982">Nelson and Plosser (<a href="references.html#ref-nelsonplosser1982" role="doc-biblioref">1982</a>)</span> は, 米国の主要なマクロ経済変数の多くが確定的トレンドより確率的トレンドで記述されることを示し, 景気循環の見方に大きな影響を与えた。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 予測誤差の分散の違い
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<div class="callout-body-container callout-body">
+<p>ランダムウォーク <span class="math inline">\(X_t = X_{t-1} + Z_t\)</span> (<span class="math inline">\(Z_t \sim \mathrm{IID}(0, \sigma^2)\)</span>) では, <span class="math inline">\(X_{n+h} = X_n + Z_{n+1} + \cdots + Z_{n+h}\)</span> なので, 時点 <span class="math inline">\(n\)</span> での最良の予測は <span class="math inline">\(\hat X_{n+h|n} = X_n\)</span>, 予測誤差の分散は <span class="math inline">\(h\sigma^2\)</span> である。<span class="math inline">\(h\)</span> が大きくなるほど限りなく大きくなる。</p>
+<p>一方, <span class="math inline">\(X_t = \alpha + \beta t + \eta_t\)</span>, <span class="math inline">\(\eta_t = \phi\eta_{t-1} + Z_t\)</span> (<span class="math inline">\(|\phi|&lt;1\)</span>) では, <span class="math inline">\(\hat X_{n+h|n} = \alpha + \beta(n+h) + \phi^h \eta_n\)</span> であり, 予測誤差の分散は <span class="math inline">\(\sigma^2(1 + \phi^2 + \cdots + \phi^{2(h-1)})\)</span> である。<span class="math inline">\(h \to \infty\)</span> のとき, これは <span class="math inline">\(\eta_t\)</span> の分散 <span class="math inline">\(\sigma^2/(1-\phi^2)\)</span> に近づき, 有限にとどまる。</p>
+</div>
+</div>
+</div>
+<section class="level3" data-number="5.1.1" id="単位根過程">
+<h3 class="anchored" data-anchor-id="単位根過程" data-number="5.1.1"><span class="header-section-number">5.1.1</span> 単位根過程</h3>
+<p>確率的トレンドをもつ過程は, AR モデルの言葉で言い直すと分かりやすい。AR(1) <span class="math inline">\(X_t = \phi X_{t-1} + Z_t\)</span> で <span class="math inline">\(\phi = 1\)</span> とするとランダムウォークになる。第3章で見たように, AR モデルが定常であるための条件は, 特性方程式 <span class="math inline">\(\phi(z) = 1 - \phi_1 z - \cdots - \phi_p z^p = 0\)</span> の根がすべて単位円の外にあることであった。ランダムウォークでは特性方程式 <span class="math inline">\(1 - z = 0\)</span> の根が <span class="math inline">\(z = 1\)</span> で, ちょうど単位円の上にある。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>定義: 単位根過程と I(d) 過程
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>AR 多項式が <span class="math inline">\((1 - z)\)</span> という因子をもつ (特性方程式が <span class="math inline">\(z = 1\)</span> の根, つまり<strong>単位根</strong>をもつ) 過程を<strong>単位根過程</strong>と呼ぶ。</li>
+<li><span class="math inline">\(d\)</span> 回差分をとって初めて定常になる過程を <strong>I(<span class="math inline">\(d\)</span>) 過程</strong> (次数 <span class="math inline">\(d\)</span> の和分過程) と呼ぶ。定常過程は I(0), ランダムウォークは I(1) である。</li>
+</ul>
+</div>
+</div>
+<p>金融・経済の時系列の多くは I(1) とみなされる。I(2) (2回差分をとって初めて定常) が必要になるのは, 物価指数の水準など一部に限られ, 実務で <span class="math inline">\(d \geq 3\)</span> を使うことはほとんどない。</p>
+</section>
+</section>
+<section class="level2" data-number="5.2" id="sec-arima-model">
+<h2 class="anchored" data-anchor-id="sec-arima-model" data-number="5.2"><span class="header-section-number">5.2</span> ARIMA モデル</h2>
+<p>I(1) の系列は, 1回差分をとれば定常になる。差分をとった系列に第3章の ARMA モデルを当てはめる, というのが ARIMA モデルの考え方である。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>定義: ARIMA(<span class="math inline">\(p,d,q\)</span>) モデル
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(d\)</span> 回差分をとった系列 <span class="math inline">\(Y_t = (1-B)^d X_t\)</span> が ARMA(<span class="math inline">\(p,q\)</span>) に従うとき, <span class="math inline">\(\{X_t\}\)</span> は <strong>ARIMA(<span class="math inline">\(p,d,q\)</span>) 過程</strong>であるという。</p>
+<p><span id="eq-arima"><span class="math display">\[
+\phi(B)(1-B)^d X_t = c + \theta(B) Z_t, \qquad \{Z_t\} \sim \mathrm{WN}(0, \sigma^2)
+\tag{5.1}\]</span></span></p>
+<p>ここで <span class="math inline">\(B\)</span> は後退シフト演算子, <span class="math inline">\(\phi(B) = 1 - \phi_1 B - \cdots - \phi_p B^p\)</span>, <span class="math inline">\(\theta(B) = 1 + \theta_1 B + \cdots + \theta_q B^q\)</span> である。</p>
+</div>
+</div>
+<p>ARIMA の “I” は integrated (和分) の頭文字である。差分の逆の操作, つまり差分を足し上げて元の水準に戻すことを<strong>和分</strong>と呼ぶ。<span class="math inline">\(d = 0\)</span> なら ARMA(<span class="math inline">\(p,q\)</span>) そのものである。<span class="math inline">\(d = 1\)</span> のとき, 定数項 <span class="math inline">\(c\)</span> は差分 <span class="math inline">\(\Delta X_t\)</span> の平均を決める項で, 水準 <span class="math inline">\(X_t\)</span> には「1期あたり平均して <span class="math inline">\(c/(1 - \phi_1 - \cdots - \phi_p)\)</span> ずつ増える」線形トレンド (ドリフト) を生む。<span class="math inline">\(d = 2\)</span> で定数項を入れると, 水準には2次のトレンドが生じる。</p>
+<p>R で推定するときは, 定数項の扱いに注意がいる。<code>stats::arima()</code> は <span class="math inline">\(d \geq 1\)</span> のとき定数項を推定しない (引数 <code>include.mean</code> は無視される)。<span class="math inline">\(d = 1\)</span> でドリフトを入れたいときは, <code>forecast::Arima(x, order = c(p, 1, q), include.drift = TRUE)</code> とする。</p>
+<p><a class="quarto-xref" href="#fig-arima110">図 <span>5.2</span></a> は ARIMA(1,1,0) の人工データである。原系列の標本 ACF はほとんど減衰しない。これは第2章で見た「非定常な系列の標本 ACF はゆっくりとしか減衰しない」の典型例である。1回差分をとると, 標本 ACF は AR(1) らしく速やかに減衰する。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">51</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb2-2"><a aria-hidden="true" href="#cb2-2" tabindex="-1"></a>x_arima <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">order =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">ar =</span> <span class="fl">0.5</span>), <span class="at">n =</span> <span class="dv">240</span>)</span>
+<span id="cb2-3"><a aria-hidden="true" href="#cb2-3" tabindex="-1"></a><span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">plot_ts_acf</span>(x_arima, <span class="at">title =</span> <span class="st">"原系列 (ARIMA(1,1,0))"</span>, <span class="at">lag_max =</span> <span class="dv">24</span>)) <span class="sc">/</span></span>
+<span id="cb2-4"><a aria-hidden="true" href="#cb2-4" tabindex="-1"></a>  <span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">plot_ts_acf</span>(<span class="fu">diff</span>(x_arima), <span class="at">title =</span> <span class="st">"1階差分 (AR(1))"</span>, <span class="at">lag_max =</span> <span class="dv">24</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-arima110">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-arima110-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-arima110-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arima110-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.2: ARIMA(1,1,0), φ = 0.5 の人工データ (n = 240)。上: 原系列とその標本 ACF・PACF, 下: 1階差分 (= AR(1)) とその標本 ACF・PACF
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section class="level3" data-number="5.2.1" id="差分の次数の決め方">
+<h3 class="anchored" data-anchor-id="差分の次数の決め方" data-number="5.2.1"><span class="header-section-number">5.2.1</span> 差分の次数の決め方</h3>
+<p>ARIMA モデルを当てはめる最初の一歩は, 差分の次数 <span class="math inline">\(d\)</span> を決めることである。</p>
+<ul>
+<li><strong>図で見る</strong>: 時系列プロットにトレンドや水準の移動があり, 標本 ACF がゆっくり減衰するなら, 差分をとる。差分をとった系列が平均の周りを動き, 標本 ACF が速やかに減衰するようになれば, そこで止める。</li>
+<li><strong>検定で確かめる</strong>: 単位根検定 (<a class="quarto-xref" href="#sec-unitroot-test"><span>§ 5.6</span></a>) を使う。後で述べる自動選択の方法は, 差分の次数を KPSS 検定で決めている。</li>
+<li><strong>差分のとりすぎに注意する</strong>: 定常な系列の差分をとると, ラグ1に強い負の自己相関が生まれ, モデルが不必要に複雑になる (反転可能でない MA 項が現れる)。</li>
+</ul>
+<p>変動の大きさが水準とともに大きくなる系列 (物価指数や売上高など) では, 先に対数をとってから差分をとるのが普通である。対数の差分は変化率 (%) とほぼ同じなので, 解釈もしやすい。</p>
+</section>
+<section class="level3" data-number="5.2.2" id="arima-モデルによる予測">
+<h3 class="anchored" data-anchor-id="arima-モデルによる予測" data-number="5.2.2"><span class="header-section-number">5.2.2</span> ARIMA モデルによる予測</h3>
+<p>ARIMA モデルの予測は, 2つのステップで考えると分かりやすい。まず差分系列 <span class="math inline">\(Y_t\)</span> を ARMA モデルで予測し, 次にそれを和分して元の水準 <span class="math inline">\(X_t\)</span> の予測に戻す。例えば <span class="math inline">\(d=1\)</span> なら <span class="math inline">\(\hat X_{n+1|n} = X_n + \hat Y_{n+1|n}\)</span>, <span class="math inline">\(\hat X_{n+2|n} = \hat X_{n+1|n} + \hat Y_{n+2|n}\)</span>, … と順に足していく。</p>
+<p>このとき重要なのは, <strong>予測区間が先に行くほど広がり続ける</strong>ことである (<a class="quarto-xref" href="#sec-stoch-trend"><span>§ 5.1</span></a> の2点目)。定常な ARMA モデルの予測区間は, 先に行くと一定の幅に落ち着く。これに対して ARIMA モデルでは, 和分によって予測誤差が積み上がるので, 幅は (ランダムウォークなら <span class="math inline">\(\sqrt{h}\)</span> に比例して) 広がり続ける。後の <a class="quarto-xref" href="#fig-cpi-forecast">図 <span>5.5</span></a> で実例を見る。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-5-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: IMA(1,1) と指数平滑化
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-5-contents callout-collapse collapse" id="callout-5">
+<div class="callout-body-container callout-body">
+<p>ARIMA(0,1,1) (IMA(1,1) ともいう) <span class="math inline">\(X_t = X_{t-1} + Z_t - \theta Z_{t-1}\)</span> は, <span class="math inline">\(|\theta| &lt; 1\)</span> のとき</p>
+<p><span class="math display">\[
+X_t = \sum_{j=1}^{\infty} \lambda (1-\lambda)^{j-1} X_{t-j} + Z_t, \qquad \lambda = 1 - \theta
+\]</span></p>
+<p>と書き直せる。つまり, 1期先の予測は過去の値の指数的に減衰する重みつき平均であり, 第4章で学ぶ単純指数平滑化の予測式と一致する。指数平滑化は, ARIMA(0,1,1) を仮定したときの最適な予測とみなせる。</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="5.3" id="sec-sarima">
+<h2 class="anchored" data-anchor-id="sec-sarima" data-number="5.3"><span class="header-section-number">5.3</span> SARIMA モデル</h2>
+<p>月次や四半期のデータでは, 季節性も非定常性の原因になる。第4章では季節成分を確定的な成分として取り除いたが, ARIMA の枠組みでは, <strong>季節差分</strong> <span class="math inline">\((1 - B^s)X_t = X_t - X_{t-s}\)</span> (月次なら <span class="math inline">\(s = 12\)</span>: 前年同月との差) をとって季節性を取り除く。そのうえで, 「隣り合う月どうしの関係」と「同じ月どうし (年をまたいだ) の関係」の両方を ARMA で表すのが SARIMA モデルである。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>定義: SARIMA<span class="math inline">\((p,d,q)\times(P,D,Q)_s\)</span> モデル
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span id="eq-sarima"><span class="math display">\[
+\phi(B)\,\Phi(B^s)\,(1-B)^d(1-B^s)^D X_t = \theta(B)\,\Theta(B^s)\, Z_t
+\tag{5.2}\]</span></span></p>
+<p><span class="math inline">\(\phi(B), \theta(B)\)</span> は通常の (隣り合う時点の) AR・MA 多項式, <span class="math inline">\(\Phi(B^s) = 1 - \Phi_1 B^s - \cdots - \Phi_P B^{Ps}\)</span> と <span class="math inline">\(\Theta(B^s) = 1 + \Theta_1 B^s + \cdots + \Theta_Q B^{Qs}\)</span> は季節 (周期 <span class="math inline">\(s\)</span> 離れた時点) の AR・MA 多項式である。</p>
+</div>
+</div>
+<p>SARIMA の代表例は SARIMA<span class="math inline">\((0,1,1)\times(0,1,1)_{12}\)</span> で, <strong>航空機モデル</strong> (airline model) と呼ばれる。<span class="citation" data-cites="boxjenkins1970">Box and Jenkins (<a href="references.html#ref-boxjenkins1970" role="doc-biblioref">1970</a>)</span> (最新版は <span class="citation" data-cites="box2015">Box et al. (<a href="references.html#ref-box2015" role="doc-biblioref">2015</a>)</span>) が国際線の航空旅客数データ (第2章の AirPassengers) の対数に当てはめたことから, この名がついた。実際, AirPassengers の対数に <code>auto.arima()</code> を当てはめると, このモデルが選ばれる。</p>
+<p><span id="eq-airline"><span class="math display">\[
+(1-B)(1-B^{12}) X_t = (1 + \theta B)(1 + \Theta B^{12}) Z_t
+\tag{5.3}\]</span></span></p>
+<p>左辺は「前月との差」と「前年同月との差」を両方とったもの, 右辺は「1か月前のショック」と「12か月前のショック」の影響を掛け合わせた (乗法型の) MA である。右辺を展開すると <span class="math inline">\(Z_t + \theta Z_{t-1} + \Theta Z_{t-12} + \theta\Theta Z_{t-13}\)</span> となるので, 差分後の系列の ACF はラグ 1, 11, 12, 13 だけに値をもつ (<a class="quarto-xref" href="#fig-airline">図 <span>5.3</span></a>)。少ないパラメータ (ここでは2つ) で季節性のある系列をうまく表せるので, 現在でも多くの季節データの基準モデルとして使われる。</p>
+<p>なお, R の forecast パッケージは, このモデルを <code>ARIMA(0,1,1)(0,1,1)[12]</code> と表示する。最後の <code>[12]</code> は季節の周期 <span class="math inline">\(s = 12\)</span> を表し, 文献の参照ではない。本書では SARIMA<span class="math inline">\((0,1,1)\times(0,1,1)_{12}\)</span> と書く。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" href="#cb3-1" tabindex="-1"></a>n_m <span class="ot">&lt;-</span> <span class="dv">240</span>; theta <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.4</span>; Theta <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.6</span></span>
+<span id="cb3-2"><a aria-hidden="true" href="#cb3-2" tabindex="-1"></a><span class="co"># 係数を固定したモデルを Arima() で作り, simulate() でパスを生成する (R 演習 1.3)</span></span>
+<span id="cb3-3"><a aria-hidden="true" href="#cb3-3" tabindex="-1"></a>air_spec <span class="ot">&lt;-</span> <span class="fu">Arima</span>(<span class="fu">ts</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">100</span>), <span class="at">frequency =</span> <span class="dv">12</span>),</span>
+<span id="cb3-4"><a aria-hidden="true" href="#cb3-4" tabindex="-1"></a>                  <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">seasonal =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">fixed =</span> <span class="fu">c</span>(theta, Theta))</span>
+<span id="cb3-5"><a aria-hidden="true" href="#cb3-5" tabindex="-1"></a>air_spec<span class="sc">$</span>sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb3-6"><a aria-hidden="true" href="#cb3-6" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">52</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb3-7"><a aria-hidden="true" href="#cb3-7" tabindex="-1"></a>x_air <span class="ot">&lt;-</span> <span class="fu">simulate</span>(air_spec, <span class="at">nsim =</span> n_m, <span class="at">future =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-8"><a aria-hidden="true" href="#cb3-8" tabindex="-1"></a>x_air <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">as.numeric</span>(x_air) <span class="sc">+</span> <span class="dv">100</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb3-9"><a aria-hidden="true" href="#cb3-9" tabindex="-1"></a><span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">plot_ts_acf</span>(x_air, <span class="at">title =</span> <span class="st">"航空機モデル (原系列)"</span>, <span class="at">lag_max =</span> <span class="dv">36</span>)) <span class="sc">/</span></span>
+<span id="cb3-10"><a aria-hidden="true" href="#cb3-10" tabindex="-1"></a>  <span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">plot_ts_acf</span>(<span class="fu">diff</span>(<span class="fu">diff</span>(x_air, <span class="at">lag =</span> <span class="dv">12</span>)), <span class="at">title =</span> <span class="st">"季節差分 + 1階差分"</span>, <span class="at">lag_max =</span> <span class="dv">36</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-airline">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-airline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-airline-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-airline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.3: 航空機モデル (θ = −0.4, Θ = −0.6) の人工データ (月次, 20年分)。上: 原系列, 下: 季節差分と1階差分をとった系列。差分後の標本 ACF はラグ 1 と 12 (とその両隣の 11, 13) に値をもちやすい
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-7-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 乗法型と非乗法型
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-7-contents callout-collapse collapse" id="callout-7">
+<div class="callout-body-container callout-body">
+<p>航空機モデルの差分系列 <span class="math inline">\(Y_t = (1-B)(1-B^{12})X_t\)</span> の ACF は <span class="math display">\[
+\rho_Y(1) = \frac{\theta}{1+\theta^2}, \quad \rho_Y(12) = \frac{\Theta}{1+\Theta^2}, \quad \rho_Y(11) = \rho_Y(13) = \rho_Y(1)\rho_Y(12)
+\]</span> で, それ以外のラグ (<span class="math inline">\(h \neq 0\)</span>) では 0 である (ここでは MA 多項式を <span class="math inline">\(1 + \theta B\)</span> の形で書いている)。同じ2つのパラメータで非乗法型の MA <span class="math inline">\(Y_t = Z_t + \theta Z_{t-1} + \Theta Z_{t-12}\)</span> を考えると, ラグ 13 の ACF は 0 になる。「1か月前のショックの影響が, 1年後にも同じ形で現れる」という季節データによく見られる性質を, 乗法型のほうが自然に表せる。</p>
+</div>
+</div>
+</div>
+<section class="level3" data-number="5.3.1" id="季節の次数の見分け方">
+<h3 class="anchored" data-anchor-id="季節の次数の見分け方" data-number="5.3.1"><span class="header-section-number">5.3.1</span> 季節の次数の見分け方</h3>
+<p>季節の次数 <span class="math inline">\((P, Q)\)</span> は, 第3章の AR と MA の見分け方を, 季節のラグ (月次なら 12, 24, 36, …) に当てはめて考える (<a class="quarto-xref" href="#fig-seasonal-acf">図 <span>5.4</span></a>)。</p>
+<ul>
+<li><strong>季節 AR(1)</strong> <span class="math inline">\((1 - \Phi B^{12})X_t = Z_t\)</span>: ACF はラグ 12, 24, 36, … で <span class="math inline">\(\Phi, \Phi^2, \Phi^3, \ldots\)</span> と減衰し, PACF はラグ 12 だけに値をもつ。</li>
+<li><strong>季節 MA(1)</strong> <span class="math inline">\(X_t = (1 + \Theta B^{12})Z_t\)</span>: ACF はラグ 12 だけに値 (<span class="math inline">\(\Theta/(1+\Theta^2)\)</span>) をもち, PACF は季節のラグで減衰する (<span class="math inline">\(\Theta &gt; 0\)</span> なら符号が交互に変わる)。</li>
+</ul>
+<p>どちらも, 季節のラグの間 (ラグ 1〜11 など) には自己相関がない。実際のデータでは, 隣り合う月の構造 (<span class="math inline">\(p, q\)</span>) と季節の構造 (<span class="math inline">\(P, Q\)</span>) が重なるので, 両方を見る必要がある。乗法型のモデルでは, 季節のラグの両隣にも値が現れる (航空機モデルのラグ 11, 13)。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" href="#cb4-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1101</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb4-2"><a aria-hidden="true" href="#cb4-2" tabindex="-1"></a>x_sar <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ar =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">11</span>), <span class="fl">0.8</span>)), <span class="at">n =</span> <span class="dv">240</span>)</span>
+<span id="cb4-3"><a aria-hidden="true" href="#cb4-3" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1102</span>)</span>
+<span id="cb4-4"><a aria-hidden="true" href="#cb4-4" tabindex="-1"></a>x_sma <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="at">model =</span> <span class="fu">list</span>(<span class="at">ma =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">11</span>), <span class="fl">0.8</span>)), <span class="at">n =</span> <span class="dv">240</span>)</span>
+<span id="cb4-5"><a aria-hidden="true" href="#cb4-5" tabindex="-1"></a><span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">compare_acf_pacf</span>(x_sar, <span class="at">ar =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">11</span>), <span class="fl">0.8</span>), <span class="at">lag_max =</span> <span class="dv">48</span>,</span>
+<span id="cb4-6"><a aria-hidden="true" href="#cb4-6" tabindex="-1"></a>                                      <span class="at">title =</span> <span class="st">"季節 AR(1)"</span>)) <span class="sc">/</span></span>
+<span id="cb4-7"><a aria-hidden="true" href="#cb4-7" tabindex="-1"></a>  <span class="fu">wrap_elements</span>(<span class="at">full =</span> <span class="fu">compare_acf_pacf</span>(x_sma, <span class="at">ma =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">11</span>), <span class="fl">0.8</span>), <span class="at">lag_max =</span> <span class="dv">48</span>,</span>
+<span id="cb4-8"><a aria-hidden="true" href="#cb4-8" tabindex="-1"></a>                                        <span class="at">title =</span> <span class="st">"季節 MA(1)"</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-seasonal-acf">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-seasonal-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-seasonal-acf-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seasonal-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.4: 季節 AR(1) (Φ = 0.8, 上) と季節 MA(1) (Θ = 0.8, 下) の人工データ (月次, 20年分) の標本 ACF (左)・PACF (右)。赤い点は理論値
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>季節差分が必要な系列 (季節の単位根をもつ系列, 例えば <span class="math inline">\((1 - B^{12})X_t = Z_t\)</span>) では, 標本 ACF が季節のラグ 12, 24, 36, … でゆっくりとしか減衰しない。これは単位根過程の標本 ACF がゆっくり減衰すること (<a class="quarto-xref" href="#sec-stoch-trend"><span>§ 5.1</span></a>) の季節版であり, 季節差分 (<span class="math inline">\(D = 1\)</span>) をとる目安になる (第4章の <a class="quarto-xref" href="04-trend-seasonality.html#fig-diff-retail">図 <span>4.6</span></a> も参照)。</p>
+</section>
+</section>
+<section class="level2" data-number="5.4" id="sec-auto-arima">
+<h2 class="anchored" data-anchor-id="sec-auto-arima" data-number="5.4"><span class="header-section-number">5.4</span> モデル選択と自動化</h2>
+<p>ARIMA モデルの次数 <span class="math inline">\((p, d, q)\)</span> と季節の次数 <span class="math inline">\((P, D, Q)\)</span> の選び方は, 第3章の ARMA の同定の考え方 (ACF・PACF の形, 情報量規準, 残差診断) と同じである。ただし, 候補が多いので, 実務では自動選択がよく使われる。R の <code>forecast::auto.arima()</code> が実装している <span class="citation" data-cites="hyndmankhandakar2008">Hyndman and Khandakar (<a href="references.html#ref-hyndmankhandakar2008" role="doc-biblioref">2008</a>)</span> の方法は, 次の手順をとる。</p>
+<ol type="1">
+<li>単位根検定 (KPSS 検定) を繰り返して差分の次数 <span class="math inline">\(d\)</span> を決める (季節差分 <span class="math inline">\(D\)</span> は, 季節性の強さを測る指標で決める)。</li>
+<li>差分をとった系列について, いくつかの初期モデルから出発し, 次数を <span class="math inline">\(\pm 1\)</span> ずつ動かしたり定数項を出し入れしたりしながら, <strong>AICc</strong> (小標本用に補正した AIC) が下がらなくなるまで探索する。</li>
+</ol>
+<p>手順1で <span class="math inline">\(d\)</span> (と <span class="math inline">\(D\)</span>) を先に<strong>固定</strong>し, 手順2では<strong>同じ <span class="math inline">\(d\)</span> のモデルどうしの中でだけ</strong> AICc を比べている点が重要である。AICc は, 尤度を計算する対象の系列 (同じ <span class="math inline">\(d\)</span> で差分をとった系列) が共通であれば, 比較に使ってよい。</p>
+<p>既定の設定では, 探索は網羅的ではない。<code>auto.arima()</code> は既定で, 次数を少しずつ動かす段階的な探索 (<code>stepwise = TRUE</code>) を行い, 系列が長いとき (150 個を超えるとき) や季節の周期が 12 を超えるときは, 尤度も近似計算で済ませる (<code>approximation = TRUE</code>)。次数にも上限がある (既定で <span class="math inline">\(p, q \leq 5\)</span>, <span class="math inline">\(P, Q \leq 2\)</span>, <span class="math inline">\(p + q + P + Q \leq 5\)</span>, <span class="math inline">\(d \leq 2\)</span>, <span class="math inline">\(D \leq 1\)</span>)。時間をかけてよければ, <code>stepwise = FALSE, approximation = FALSE</code> として, 上限の範囲のモデルをすべて比べることができる。定数項は, <span class="math inline">\(d + D = 0\)</span> のときは平均として, <span class="math inline">\(d + D = 1\)</span> のときはドリフトとして候補に入るが, <span class="math inline">\(d + D \geq 2\)</span> のときは入らない。差分の次数だけを調べたいときは, <code>forecast::ndiffs()</code> (通常の差分) と <code>nsdiffs()</code> (季節差分) が同じ判定を行う。</p>
+<p>この方法は便利だが, 自動化されているのは「差分の次数を決めて, ARMA の次数を選ぶ」部分だけである。データをプロットして異常値を確認する, 必要なら対数変換する, 残差が白色ノイズに見えるかを確かめる, といった手順は分析者が行う必要がある <span class="citation" data-cites="hyndman2021">(<a href="references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>。</p>
+<p>注意点が2つある。1つは, 裏返していえば, <strong>差分の次数 <span class="math inline">\(d\)</span> が異なるモデルどうしの AIC (AICc) は, 通常, そのままでは比較できない</strong>ことである。<span class="math inline">\(d\)</span> が違うと, 尤度を計算する対象の系列が異なるからである (詳しくは下の「発展」)。<code>auto.arima()</code> が <span class="math inline">\(d\)</span> を AICc ではなく単位根検定で決めているのも, このためである。差分の次数が異なるモデルどうしを比べたいときは, 推定に使っていない共通の期間について, 元の系列に対する予測精度で比較するのがよい (<a class="quarto-xref" href="#sec-cpi-forecast"><span>§ 5.5</span></a> で実際に行う)。もう1つは, 自動選択の結果が「真のモデル」とは限らないことである。<a class="quarto-xref" href="#fig-airline">図 <span>5.3</span></a> の人工データ (真のモデルは航空機モデル) に <code>auto.arima()</code> を当てはめると, 次のモデルが選ばれる。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-8-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 差分の次数が異なるモデルの AIC を比べてはいけない理由
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-8-contents callout-collapse collapse" id="callout-8">
+<div class="callout-body-container callout-body">
+<p>AIC は <span class="math display">\[
+\mathrm{AIC} = -2\,\ell(\hat\theta) + 2k
+\]</span> で定義される (<span class="math inline">\(\ell(\hat\theta)\)</span> は最大化した対数尤度, <span class="math inline">\(k\)</span> はパラメータの数)。AIC でモデルを比べるには, 比べるモデルの尤度が<strong>同じデータに対する尤度</strong>として比較可能でなければならない。</p>
+<p>通常の ARIMA の推定では, 差分の次数 <span class="math inline">\(d\)</span> が変わると, 尤度を計算する対象 (差分をとった後の系列) と, 尤度に使われる観測の数が変わる。そのため, 出力された AIC をそのまま比べることはできない。Hyndman and Athanasopoulos の教科書も, この理由から, まず <span class="math inline">\(d\)</span> を (単位根検定などで) 決め, その後で AIC などにより <span class="math inline">\(p, q\)</span> を選ぶ, という手順を説明している <span class="citation" data-cites="hyndman2021">(<a href="references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>。</p>
+<p>例えば R の <code>stats::arima()</code> では, 出力される <code>loglik</code> は差分後のデータの対数尤度である (ヘルプの説明による)。さらに, 非定常な成分の初期値の影響が残る観測は, 尤度の計算から除かれる。したがって, 同じ元の系列を入力し, <code>method = "ML"</code> で推定したというだけでは, <span class="math inline">\(d\)</span> の異なるモデルどうしの比較可能性は保証されない。</p>
+<p>ただし, すべての候補モデルについて, 共通の初期観測 <span class="math inline">\(y_1, \ldots, y_r\)</span> に条件付けた尤度 <span class="math display">\[
+L_m(\theta_m) = f_m(y_{r+1}, \ldots, y_T \mid y_1, \ldots, y_r;\ \theta_m)
+\]</span> を, 元の系列 <span class="math inline">\(y_t\)</span> について整合的に作るなど, 尤度の対象と条件付けをそろえれば, 「<span class="math inline">\(d\)</span> が違う」という理由だけで AIC の比較ができなくなるわけではない。条件付き尤度を使うときは, モデル間で条件付けをそろえることが重要である。</p>
+<p>結論として, <strong>通常の ARIMA の推定で得られる AIC は, 差分の次数 <span class="math inline">\(d\)</span> が異なるモデルどうしでは, そのまま比較してはいけない</strong>。一方, <span class="math inline">\(d\)</span> が同じモデルどうし (同じ差分系列に対する尤度) なら, AIC・AICc・BIC で次数 <span class="math inline">\(p, q\)</span> を選んでよい。<code>auto.arima()</code> はこの使い分けに従っている。<span class="math inline">\(d\)</span> の異なるモデルを比べたいときは, 本章の例のように, 推定に使っていない期間の予測精度で比べるのが, 実務的で分かりやすい方法である。</p>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" href="#cb5-1" tabindex="-1"></a>fit_auto_air <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(x_air)</span>
+<span id="cb5-2"><a aria-hidden="true" href="#cb5-2" tabindex="-1"></a>fit_auto_air</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: x_air 
+ARIMA(0,1,1)(1,1,2)[12] 
+
+Coefficients:
+          ma1     sar1    sma1     sma2
+      -0.3410  -0.7035  0.0002  -0.4554
+s.e.   0.0627   0.4147  0.4237   0.2961
+
+sigma^2 = 0.8834:  log likelihood = -309.82
+AIC=629.64   AICc=629.91   BIC=646.77</code></pre>
+</div>
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" href="#cb7-1" tabindex="-1"></a>ord_air <span class="ot">&lt;-</span> <span class="fu">arimaorder</span>(fit_auto_air)</span>
+<span id="cb7-2"><a aria-hidden="true" href="#cb7-2" tabindex="-1"></a><span class="co"># R の出力 "ARIMA(0,1,1)(0,1,1)[12]" と同じ情報を, 本文の記法 SARIMA(p,d,q)×(P,D,Q)_12 で書く</span></span>
+<span id="cb7-3"><a aria-hidden="true" href="#cb7-3" tabindex="-1"></a>sarima_txt <span class="ot">&lt;-</span> <span class="cf">function</span>(ord) {</span>
+<span id="cb7-4"><a aria-hidden="true" href="#cb7-4" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">"SARIMA$("</span>, <span class="fu">paste</span>(ord[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">collapse =</span> <span class="st">","</span>), <span class="st">")</span><span class="sc">\\</span><span class="st">times("</span>,</span>
+<span id="cb7-5"><a aria-hidden="true" href="#cb7-5" tabindex="-1"></a>         <span class="fu">paste</span>(ord[<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>], <span class="at">collapse =</span> <span class="st">","</span>), <span class="st">")_{12}$"</span>)</span>
+<span id="cb7-6"><a aria-hidden="true" href="#cb7-6" tabindex="-1"></a>}</span>
+<span id="cb7-7"><a aria-hidden="true" href="#cb7-7" tabindex="-1"></a>ord_air_txt <span class="ot">&lt;-</span> <span class="fu">sarima_txt</span>(ord_air)</span>
+<span id="cb7-8"><a aria-hidden="true" href="#cb7-8" tabindex="-1"></a>same_as_true <span class="ot">&lt;-</span> <span class="fu">all</span>(ord_air[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>選ばれたのは SARIMA<span class="math inline">\((0,1,1)\times(1,1,2)_{12}\)</span> で, 真のモデル SARIMA<span class="math inline">\((0,1,1)\times(0,1,1)_{12}\)</span> とは一致しない。差分の次数は正しく選ばれていても, ARMA の部分に余分な項が加わったり, 必要な項が落ちたりする。データの長さが限られていると, よく似た振る舞いをするモデルを区別するのは難しい。選ばれたモデルの係数の推定値と標準誤差を見て, 不要な項がないかを確かめるとよい。</p>
+</section>
+<section class="level2" data-number="5.5" id="sec-cpi-forecast">
+<h2 class="anchored" data-anchor-id="sec-cpi-forecast" data-number="5.5"><span class="header-section-number">5.5</span> 実データ: 日本の消費者物価指数の予測</h2>
+<p>日本の消費者物価指数 (CPI, 総合, 季節調整前) の対数に SARIMA モデルを当てはめ, 予測を試みる。2000年1月から2023年12月までのデータでモデルを推定し, 2024年1月以降の実績と比べる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" href="#cb8-1" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"jp_cpi_monthly"</span>) <span class="sc">|&gt;</span> <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2000-01-01"</span>))</span>
+<span id="cb8-2"><a aria-hidden="true" href="#cb8-2" tabindex="-1"></a>log_cpi <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fu">to_ts_monthly</span>(cpi, <span class="st">"cpi"</span>))</span>
+<span id="cb8-3"><a aria-hidden="true" href="#cb8-3" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">window</span>(log_cpi, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2023</span>, <span class="dv">12</span>))</span>
+<span id="cb8-4"><a aria-hidden="true" href="#cb8-4" tabindex="-1"></a>test  <span class="ot">&lt;-</span> <span class="fu">window</span>(log_cpi, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2024</span>, <span class="dv">1</span>))</span>
+<span id="cb8-5"><a aria-hidden="true" href="#cb8-5" tabindex="-1"></a>fit_air  <span class="ot">&lt;-</span> <span class="fu">Arima</span>(train, <span class="at">order =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">seasonal =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb8-6"><a aria-hidden="true" href="#cb8-6" tabindex="-1"></a>fit_auto <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(train)</span>
+<span id="cb8-7"><a aria-hidden="true" href="#cb8-7" tabindex="-1"></a>fc_air  <span class="ot">&lt;-</span> <span class="fu">forecast</span>(fit_air,  <span class="at">h =</span> <span class="fu">length</span>(test))</span>
+<span id="cb8-8"><a aria-hidden="true" href="#cb8-8" tabindex="-1"></a>fc_auto <span class="ot">&lt;-</span> <span class="fu">forecast</span>(fit_auto, <span class="at">h =</span> <span class="fu">length</span>(test))</span>
+<span id="cb8-9"><a aria-hidden="true" href="#cb8-9" tabindex="-1"></a>acc <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">accuracy</span>(fc_air,  test)[<span class="st">"Test set"</span>, <span class="fu">c</span>(<span class="st">"RMSE"</span>, <span class="st">"MAE"</span>)],</span>
+<span id="cb8-10"><a aria-hidden="true" href="#cb8-10" tabindex="-1"></a>             <span class="fu">accuracy</span>(fc_auto, test)[<span class="st">"Test set"</span>, <span class="fu">c</span>(<span class="st">"RMSE"</span>, <span class="st">"MAE"</span>)])</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>候補として, 航空機モデルと, <code>auto.arima()</code> が選んだ SARIMA<span class="math inline">\((1,2,2)\times(0,0,2)_{12}\)</span> を比べる。<code>auto.arima()</code> は2階差分 (<span class="math inline">\(d = 2\)</span>) を選んだ。これは, 物価上昇率 (対数の1階差分) そのものにトレンドがある, とみなしたことを意味する。2つのモデルは差分の次数が異なるので, 出力された AIC をそのまま比べることはできない (<a class="quarto-xref" href="#sec-auto-arima"><span>§ 5.4</span></a> の「発展」)。そこで, 推定に使っていない2024年以降について, 元の系列に対する予測精度を <a class="quarto-xref" href="#tbl-cpi-acc">表 <span>5.1</span></a> で比べる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" href="#cb9-1" tabindex="-1"></a><span class="fu">tibble</span>(モデル <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"航空機モデル SARIMA$(0,1,1)</span><span class="sc">\\</span><span class="st">times(0,1,1)_{12}$"</span>,</span>
+<span id="cb9-2"><a aria-hidden="true" href="#cb9-2" tabindex="-1"></a>                 <span class="fu">paste</span>(<span class="st">"auto.arima:"</span>, <span class="fu">sarima_txt</span>(<span class="fu">arimaorder</span>(fit_auto)))),</span>
+<span id="cb9-3"><a aria-hidden="true" href="#cb9-3" tabindex="-1"></a>       <span class="at">RMSE =</span> acc[, <span class="st">"RMSE"</span>], <span class="at">MAE =</span> acc[, <span class="st">"MAE"</span>]) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a aria-hidden="true" href="#cb9-4" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-cpi-acc">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cpi-acc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.1: 2024年1月以降の予測精度 (対数 CPI。0.01 がおよそ 1% に当たる)
+</figcaption>
+<div aria-describedby="tbl-cpi-acc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">モデル</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">航空機モデル SARIMA<span class="math inline">\((0,1,1)\times(0,1,1)_{12}\)</span></td>
+<td style="text-align: right;">0.0238</td>
+<td style="text-align: right;">0.0213</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">auto.arima: SARIMA<span class="math inline">\((1,2,2)\times(0,0,2)_{12}\)</span></td>
+<td style="text-align: right;">0.0176</td>
+<td style="text-align: right;">0.0154</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" href="#cb10-1" tabindex="-1"></a><span class="fu">autoplot</span>(fc_air, <span class="at">include =</span> <span class="dv">72</span>) <span class="sc">+</span></span>
+<span id="cb10-2"><a aria-hidden="true" href="#cb10-2" tabindex="-1"></a>  <span class="fu">autolayer</span>(test, <span class="at">series =</span> <span class="st">"実績"</span>) <span class="sc">+</span></span>
+<span id="cb10-3"><a aria-hidden="true" href="#cb10-3" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"log(CPI)"</span>, <span class="at">title =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb10-4"><a aria-hidden="true" href="#cb10-4" tabindex="-1"></a>  <span class="fu">theme_fts</span>()</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-cpi-forecast">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cpi-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-cpi-forecast-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cpi-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.5: 日本の CPI (対数) の予測と実績。航空機モデルで 2023年12月までのデータから予測した。網掛けは 80%・95% 予測区間, 赤線は 2024年1月以降の実績。データ: 総務省統計局, FRED (OECD)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>2022年以降の物価上昇局面のデータを学習に含めても, 航空機モデルの予測は実績を下回り続ける。物価上昇率がさらに高まるという「トレンドの変化」は, 過去のパターンの延長では捉えにくいからである。2階差分のモデルは, 学習期間の終わりの上昇率の高まりを引き継ぐので, 結果的に精度が高くなった。ただし, これは「このテスト期間ではそうだった」という結果であり, 2階差分のモデルはトレンドの変化に敏感なぶん, 予測区間も急速に広がる。どちらのモデルを使うにしても, 予測区間が先に行くほど広がる (<a class="quarto-xref" href="#fig-cpi-forecast">図 <span>5.5</span></a>) ことを読み手に伝えることが大切である。</p>
+</section>
+<section class="level2" data-number="5.6" id="sec-unitroot-test">
+<h2 class="anchored" data-anchor-id="sec-unitroot-test" data-number="5.6"><span class="header-section-number">5.6</span> 単位根検定</h2>
+<p>ある系列が単位根過程 (確率的トレンド) か, 定常 (またはトレンド定常) かを, データから判定するのが<strong>単位根検定</strong>である。</p>
+<section class="level3" data-number="5.6.1" id="dickeyfuller-検定">
+<h3 class="anchored" data-anchor-id="dickeyfuller-検定" data-number="5.6.1"><span class="header-section-number">5.6.1</span> Dickey–Fuller 検定</h3>
+<p>最も基本的なのは <span class="citation" data-cites="dickeyfuller1979">Dickey and Fuller (<a href="references.html#ref-dickeyfuller1979" role="doc-biblioref">1979</a>)</span> の <strong>Dickey–Fuller (DF) 検定</strong>である。AR(1) モデル <span class="math inline">\(X_t = \phi X_{t-1} + Z_t\)</span> で, 単位根 <span class="math inline">\(\phi = 1\)</span> かどうかを調べる。両辺から <span class="math inline">\(X_{t-1}\)</span> を引いて</p>
+<p><span id="eq-df"><span class="math display">\[
+\Delta X_t = \delta X_{t-1} + Z_t, \qquad \delta = \phi - 1
+\tag{5.4}\]</span></span></p>
+<p>とし, 帰無仮説 <span class="math inline">\(H_0: \delta = 0\)</span> (単位根あり) を, 対立仮説 <span class="math inline">\(H_1: \delta &lt; 0\)</span> (定常) に対して検定する。式の意味は, 「前期の水準が高いとき, 今期の変化が負になる (平均に引き戻される) 傾向があるか」である。そうした傾向がなければ (<span class="math inline">\(\delta = 0\)</span>), 系列はどこにも引き戻されないランダムウォークである。</p>
+<p>データにトレンドや平均があることを考えて, 実際には確定的な項を加えた次の3つの形が使われる。</p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="tbl-df-cases">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-df-cases-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.2: Dickey–Fuller 検定の3つの形
+</figcaption>
+<div aria-describedby="tbl-df-cases-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>回帰式</th>
+<th>対立仮説 (定常) の下でのデータの姿</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(i) 確定項なし</td>
+<td><span class="math inline">\(\Delta X_t = \delta X_{t-1} + Z_t\)</span></td>
+<td>平均 0 の定常過程</td>
+</tr>
+<tr class="even">
+<td>(ii) 定数項</td>
+<td><span class="math inline">\(\Delta X_t = a + \delta X_{t-1} + Z_t\)</span></td>
+<td>0 でない平均をもつ定常過程</td>
+</tr>
+<tr class="odd">
+<td>(iii) 定数項 + トレンド</td>
+<td><span class="math inline">\(\Delta X_t = a + bt + \delta X_{t-1} + Z_t\)</span></td>
+<td>トレンド定常</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>どの形を使うかは, 対立仮説の下でデータがどう見えるはずかで決める。明らかなトレンドのある系列 (株価指数の対数など) なら (iii), トレンドはないが平均が 0 でない系列 (金利や為替レートなど) なら (ii) を使う。迷ったときは, より一般的な (iii) を使うのが安全とされる <span class="citation" data-cites="okimoto2010">(<a href="references.html#ref-okimoto2010" role="doc-biblioref">沖本, 2010</a>)</span>。</p>
+<p>DF 検定の検定統計量は, <span class="math inline">\(\delta\)</span> の最小2乗推定値を標準誤差で割った値 (<span class="math inline">\(t\)</span> 値と同じ形) である。しかし, <strong>帰無仮説の下でこの統計量は <span class="math inline">\(t\)</span> 分布にも正規分布にも従わない</strong>。帰無仮説の下では説明変数 <span class="math inline">\(X_{t-1}\)</span> 自体が非定常なので, 通常の回帰分析の理論が使えないからである。そのため, シミュレーションで求めた専用の臨界値 (DF 分布の臨界値) を使う。この臨界値は通常の <span class="math inline">\(t\)</span> 検定より大きく左に寄っており (5% 臨界値は (ii) で約 <span class="math inline">\(-2.86\)</span>, (iii) で約 <span class="math inline">\(-3.41\)</span>), 通常の臨界値 <span class="math inline">\(-1.65\)</span> を使うと単位根を誤って棄却しすぎる。また, 臨界値は (i)〜(iii) のどの形を使うかによって異なる。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-9-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: DF 統計量の漸近分布
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-9-contents callout-collapse collapse" id="callout-9">
+<div class="callout-body-container callout-body">
+<p>形 (i) で <span class="math inline">\(Z_t\)</span> が iid のとき, 帰無仮説 <span class="math inline">\(\phi = 1\)</span> の下で, DF 統計量 <span class="math inline">\(\tau = (\hat\phi - 1)/\mathrm{s.e.}(\hat\phi)\)</span> は <span class="math display">\[
+\tau \ \xrightarrow{d}\ \frac{\frac{1}{2}\left(W(1)^2 - 1\right)}{\sqrt{\int_0^1 W(s)^2\,ds}}
+\]</span> に分布収束する <span class="citation" data-cites="tsay2013">(<a href="references.html#ref-tsay2013" role="doc-biblioref">Tsay, 2013</a>)</span>。ここで <span class="math inline">\(W(s)\)</span> は標準ブラウン運動 (ランダムウォークを連続時間に拡張したもの) である。右辺は正規分布ではなく, 左に歪んだ分布になる。形 (ii), (iii) では, 確定項を推定した影響で別の (さらに左に寄った) 分布になる。臨界値はこれらの分布の分位点を数値的に求めたものである。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="5.6.2" id="拡張-df-adf-検定">
+<h3 class="anchored" data-anchor-id="拡張-df-adf-検定" data-number="5.6.2"><span class="header-section-number">5.6.2</span> 拡張 DF (ADF) 検定</h3>
+<p>DF 検定は誤差 <span class="math inline">\(Z_t\)</span> が白色ノイズであることを前提にしている。実際のデータでは, 差分 <span class="math inline">\(\Delta X_t\)</span> 自体に自己相関があることが多い。そこで, 差分のラグを説明変数に加えて自己相関を吸収するのが<strong>拡張 Dickey–Fuller (ADF) 検定</strong>である <span class="citation" data-cites="saiddickey1984">(<a href="references.html#ref-saiddickey1984" role="doc-biblioref">Said &amp; Dickey, 1984</a>)</span>。</p>
+<p><span id="eq-adf"><span class="math display">\[
+\Delta X_t = a + bt + \kappa X_{t-1} + \sum_{j=1}^{k} \delta_j \Delta X_{t-j} + Z_t
+\tag{5.5}\]</span></span></p>
+<p>検定するのは <span class="math inline">\(H_0: \kappa = 0\)</span> (単位根あり) vs <span class="math inline">\(H_1: \kappa &lt; 0\)</span> である。臨界値は DF 検定と同じものを使う。</p>
+<p>ラグの数 <span class="math inline">\(k\)</span> は情報量規準 (AIC や BIC) で選ぶのが普通で, R の <code>urca::ur.df()</code> は <code>selectlags = "AIC"</code> で自動的に選ぶ。十分大きな <span class="math inline">\(k\)</span> から始めて, 最後のラグの係数が有意になるまで <span class="math inline">\(k\)</span> を1つずつ減らす方法 (一般から特殊へ) もよく使われる <span class="citation" data-cites="ngperron1995">(<a href="references.html#ref-ngperron1995" role="doc-biblioref">Ng &amp; Perron, 1995</a>)</span>。<span class="math inline">\(k\)</span> が小さすぎると誤差に自己相関が残って検定のサイズ (第1種の誤りの確率) が歪み, 大きすぎると検出力が下がる。</p>
+<p>臨界値や p 値は, <span class="citation" data-cites="mackinnon1996">MacKinnon (<a href="references.html#ref-mackinnon1996" role="doc-biblioref">1996</a>)</span> がシミュレーションの結果を標本サイズの関数として近似した式 (応答曲面) で計算するのが, 現在の標準的な方法である。ただし, パッケージによって計算方法が異なり, <code>urca::ur.df()</code> は 1%・5%・10% の臨界値だけを表示して p 値は出さない。<code>tseries::adf.test()</code> は臨界値の表を補間して p 値を求める。同じデータでも, パッケージによって p 値が少し異なることがある。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-10-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: ADF 回帰の確定項はどこから来るか
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-10-contents callout-collapse collapse" id="callout-10">
+<div class="callout-body-container callout-body">
+<p>データが「確定的トレンド + AR(<span class="math inline">\(p\)</span>) の誤差」 <span class="math display">\[
+X_t = \alpha + \beta t + \eta_t, \qquad \eta_t = \phi_1 \eta_{t-1} + \cdots + \phi_p \eta_{t-p} + Z_t
+\]</span> で生成されているとする。<span class="math inline">\(\eta_{t-j} = X_{t-j} - \alpha - \beta(t-j)\)</span> を代入して整理すると, <a class="quarto-xref" href="#eq-adf">式 <span>5.5</span></a> の形 <span class="math display">\[
+\Delta X_t = a + bt + \kappa X_{t-1} + \sum_{j=1}^{p-1} \delta_j \Delta X_{t-j} + Z_t
+\]</span> が得られる。ここで <span class="math display">\[
+\kappa = -\Bigl(1 - \sum_{j=1}^{p}\phi_j\Bigr), \qquad a = -\kappa\alpha + \beta\sum_{j=1}^{p} j\phi_j, \qquad b = -\kappa\beta
+\]</span> である。</p>
+<p>この式から2つのことが分かる。第一に, 単位根の下 (<span class="math inline">\(\kappa = 0\)</span>) では <span class="math inline">\(b = 0\)</span> となり, トレンドの項は消える。定数項 <span class="math inline">\(a\)</span> は差分 <span class="math inline">\(\Delta X_t\)</span> の平均, つまりドリフトに変わる。第二に, 対立仮説の下 (<span class="math inline">\(\kappa &lt; 0\)</span>) では, データにトレンドがあれば (<span class="math inline">\(\beta \neq 0\)</span>), <span class="math inline">\(b = -\kappa\beta \neq 0\)</span> である。したがって, トレンドのある系列に形 (ii) (トレンドの項なし) を使うと, 対立仮説の下のデータの姿 (トレンド定常) を回帰式が表せず, 検出力が大きく下がる。明らかなトレンドのある系列に形 (iii) を使うのは, このためである。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="5.6.3" id="確定項の選び方">
+<h3 class="anchored" data-anchor-id="確定項の選び方" data-number="5.6.3"><span class="header-section-number">5.6.3</span> 確定項の選び方</h3>
+<p>DF 検定・ADF 検定の結論は, 確定項の形 (<a class="quarto-xref" href="#tbl-df-cases">表 <span>5.2</span></a>) によって変わりうる。どの形が適切かは事前に分からないことが多いので, <span class="citation" data-cites="dickeyfuller1981">Dickey and Fuller (<a href="references.html#ref-dickeyfuller1981" role="doc-biblioref">1981</a>)</span> は, <span class="math inline">\(t\)</span> 型の統計量に加えて, 確定項と単位根を同時に検定する <span class="math inline">\(F\)</span> 型の統計量を提案した (<a class="quarto-xref" href="#tbl-df-phi">表 <span>5.3</span></a>)。<code>urca::ur.df()</code> の出力にはこれらがまとめて表示される。</p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="tbl-df-phi">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-df-phi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.3: Dickey–Fuller の <span class="math inline">\(t\)</span> 型と <span class="math inline">\(F\)</span> 型の統計量 (<code>urca::ur.df()</code> の出力の名前)
+</figcaption>
+<div aria-describedby="tbl-df-phi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>形 (<code>type =</code>)</th>
+<th><span class="math inline">\(t\)</span> 型 (<span class="math inline">\(H_0: \kappa = 0\)</span>)</th>
+<th><span class="math inline">\(F\)</span> 型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(i) <code>"none"</code></td>
+<td><span class="math inline">\(\tau_1\)</span></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>(ii) <code>"drift"</code></td>
+<td><span class="math inline">\(\tau_2\)</span></td>
+<td><span class="math inline">\(\phi_1\)</span>: <span class="math inline">\(H_0: a = \kappa = 0\)</span></td>
+</tr>
+<tr class="odd">
+<td>(iii) <code>"trend"</code></td>
+<td><span class="math inline">\(\tau_3\)</span></td>
+<td><span class="math inline">\(\phi_2\)</span>: <span class="math inline">\(H_0: a = b = \kappa = 0\)</span>, <span class="math inline">\(\phi_3\)</span>: <span class="math inline">\(H_0: b = \kappa = 0\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><span class="math inline">\(F\)</span> 型の統計量も, 帰無仮説の下では通常の <span class="math inline">\(F\)</span> 分布に従わないので, 専用の臨界値を使う。これらを使って, 一般的な形から順に確定項を絞り込んでいく手順が提案されている <span class="citation" data-cites="doladoetal1990 enders2015">(<a href="references.html#ref-doladoetal1990" role="doc-biblioref">Dolado et al., 1990</a>; <a href="references.html#ref-enders2015" role="doc-biblioref">Enders, 2015</a>)</span>。</p>
+<ol type="1">
+<li>形 (iii) で <span class="math inline">\(\tau_3\)</span> を調べる。単位根が棄却されれば, (トレンド) 定常と判断して終わる。</li>
+<li>棄却されなければ, <span class="math inline">\(\phi_3\)</span> (<span class="math inline">\(b = \kappa = 0\)</span>) を調べる。棄却されなければ, トレンドの項は不要と判断して形 (ii) に移り, <span class="math inline">\(\tau_2\)</span>, 続いて <span class="math inline">\(\phi_1\)</span> で同様に調べる。</li>
+<li><span class="math inline">\(\phi_3\)</span> が棄却される (単位根の下でもトレンドの項が必要) ときは, <span class="math inline">\(\tau_3\)</span> が漸近的に標準正規分布に従うことを使い, 通常の臨界値 (5% で <span class="math inline">\(-1.65\)</span>) と比べて単位根を判断する。</li>
+</ol>
+<p>日本の10年金利 (月末値, 1990年以降) で, 3つの形を比べてみる。検定の前に, まず系列をプロットして, トレンドがあるかどうかを目で確かめておく (<a class="quarto-xref" href="#fig-jgb10-level">図 <span>5.6</span></a>)。1990年の 7% 前後から 2010年代の 0% 近くまで長期にわたって低下し, 2022年以降は上昇に転じている。検定の結果は <a class="quarto-xref" href="#tbl-adf-jgb">表 <span>5.4</span></a> のとおりである。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" href="#cb11-1" tabindex="-1"></a>jgb_m10 <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"jgb_yields_daily"</span>) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(jgb10y) <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a aria-hidden="true" href="#cb11-2" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span> <span class="fu">to_monthly_last</span>()</span>
+<span id="cb11-3"><a aria-hidden="true" href="#cb11-3" tabindex="-1"></a><span class="fu">ggplot</span>(jgb_m10, <span class="fu">aes</span>(date, jgb10y)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb11-4"><a aria-hidden="true" href="#cb11-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"10年金利 (%)"</span>) <span class="sc">+</span> <span class="fu">theme_fts</span>()</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-jgb10-level">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-jgb10-level-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-jgb10-level-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-jgb10-level-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.6: 日本の10年国債利回り (月末値, 1990年1月以降)。データ: 財務省
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" href="#cb12-1" tabindex="-1"></a>jgb_y <span class="ot">&lt;-</span> jgb_m10<span class="sc">$</span>jgb10y</span>
+<span id="cb12-2"><a aria-hidden="true" href="#cb12-2" tabindex="-1"></a>jgb_adf <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">c</span>(<span class="at">none =</span> <span class="st">"none"</span>, <span class="at">drift =</span> <span class="st">"drift"</span>, <span class="at">trend =</span> <span class="st">"trend"</span>),</span>
+<span id="cb12-3"><a aria-hidden="true" href="#cb12-3" tabindex="-1"></a>               \(ty) <span class="fu">ur.df</span>(jgb_y, <span class="at">type =</span> ty, <span class="at">selectlags =</span> <span class="st">"AIC"</span>, <span class="at">lags =</span> <span class="dv">12</span>))</span>
+<span id="cb12-4"><a aria-hidden="true" href="#cb12-4" tabindex="-1"></a>adf_cell <span class="ot">&lt;-</span> <span class="cf">function</span>(t, nm) <span class="fu">paste0</span>(<span class="fu">fmt</span>(t<span class="sc">@</span>teststat[<span class="dv">1</span>, nm]), <span class="st">" ("</span>, <span class="fu">fmt</span>(t<span class="sc">@</span>cval[nm, <span class="st">"5pct"</span>]), <span class="st">")"</span>)</span>
+<span id="cb12-5"><a aria-hidden="true" href="#cb12-5" tabindex="-1"></a><span class="fu">tibble</span>(形 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"(i) 確定項なし"</span>, <span class="st">"(ii) 定数項"</span>, <span class="st">"(iii) 定数項 + トレンド"</span>),</span>
+<span id="cb12-6"><a aria-hidden="true" href="#cb12-6" tabindex="-1"></a>       <span class="st">`</span><span class="at">τ</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>none, <span class="st">"tau1"</span>), <span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>drift, <span class="st">"tau2"</span>),</span>
+<span id="cb12-7"><a aria-hidden="true" href="#cb12-7" tabindex="-1"></a>               <span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>trend, <span class="st">"tau3"</span>)),</span>
+<span id="cb12-8"><a aria-hidden="true" href="#cb12-8" tabindex="-1"></a>       <span class="st">`</span><span class="at">φ1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"—"</span>, <span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>drift, <span class="st">"phi1"</span>), <span class="st">"—"</span>),</span>
+<span id="cb12-9"><a aria-hidden="true" href="#cb12-9" tabindex="-1"></a>       <span class="st">`</span><span class="at">φ2</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"—"</span>, <span class="st">"—"</span>, <span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>trend, <span class="st">"phi2"</span>)),</span>
+<span id="cb12-10"><a aria-hidden="true" href="#cb12-10" tabindex="-1"></a>       <span class="st">`</span><span class="at">φ3</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"—"</span>, <span class="st">"—"</span>, <span class="fu">adf_cell</span>(jgb_adf<span class="sc">$</span>trend, <span class="st">"phi3"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb12-11"><a aria-hidden="true" href="#cb12-11" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lcccc"</span>)</span>
+<span id="cb12-12"><a aria-hidden="true" href="#cb12-12" tabindex="-1"></a>tau3_jgb <span class="ot">&lt;-</span> jgb_adf<span class="sc">$</span>trend<span class="sc">@</span>teststat[<span class="dv">1</span>, <span class="st">"tau3"</span>]</span>
+<span id="cb12-13"><a aria-hidden="true" href="#cb12-13" tabindex="-1"></a>phi3_jgb <span class="ot">&lt;-</span> jgb_adf<span class="sc">$</span>trend<span class="sc">@</span>teststat[<span class="dv">1</span>, <span class="st">"phi3"</span>]</span>
+<span id="cb12-14"><a aria-hidden="true" href="#cb12-14" tabindex="-1"></a>tau2_jgb <span class="ot">&lt;-</span> jgb_adf<span class="sc">$</span>drift<span class="sc">@</span>teststat[<span class="dv">1</span>, <span class="st">"tau2"</span>]</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-adf-jgb">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adf-jgb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.4: 日本の10年金利 (月末値, 1990年1月〜2026年10月) の ADF 検定 (ラグは AIC で選択, 最大12)。括弧内は 5% 臨界値。データ: 財務省
+</figcaption>
+<div aria-describedby="tbl-adf-jgb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 30%"/>
+<col style="width: 19%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+<col style="width: 16%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">形</th>
+<th style="text-align: center;">τ</th>
+<th style="text-align: center;">φ1</th>
+<th style="text-align: center;">φ2</th>
+<th style="text-align: center;">φ3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(i) 確定項なし</td>
+<td style="text-align: center;">-3.40 (-1.95)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(ii) 定数項</td>
+<td style="text-align: center;">-3.61 (-2.87)</td>
+<td style="text-align: center;">7.30 (4.61)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">(iii) 定数項 + トレンド</td>
+<td style="text-align: center;">-1.13 (-3.42)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">6.46 (4.71)</td>
+<td style="text-align: center;">8.83 (6.30)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>形 (ii) では <span class="math inline">\(\tau_2 =\)</span> -3.61 で単位根が5%水準で棄却されるのに対して, 形 (iii) では <span class="math inline">\(\tau_3 =\)</span> -1.13 で棄却されない。上の手順に従うと, <span class="math inline">\(\phi_3 =\)</span> 8.83 は臨界値を上回るので, 単位根の下でもトレンドの項が必要と判断され, <span class="math inline">\(\tau_3\)</span> を <span class="math inline">\(-1.65\)</span> と比べても単位根は棄却されない。つまり, 確定項の選び方によって結論が逆になる (形 (i) でも棄却されるが, 平均が 0 でない金利に形 (i) を使うのは適切でない)。手順どおりの結論 (単位根 + トレンドの項, つまり水準に2次のトレンド) は, 金利の性質からは考えにくい。30年以上続いた金利の低下という, この期間に特有の動きをトレンドの項が拾ったためと考えられる。<a class="quarto-xref" href="#sec-unitroot-data"><span>§ 5.7</span></a> で見たように, この系列は検定によって結論が分かれる。機械的な手順だけで判断せず, 系列の性質 (金利は際限なく上昇・低下し続けるとは考えにくい) や分析の目的と合わせて考える必要がある。</p>
+<p>DF の論文には, <span class="math inline">\(t\)</span> 型のほかに, <span class="math inline">\(T(\hat\phi - 1)\)</span> に基づく検定 (正規化バイアス検定, <span class="math inline">\(\rho\)</span> 検定) もある。ADF 回帰では, これを <span class="math inline">\(T\hat\kappa/(1 - \hat\delta_1 - \cdots - \hat\delta_k)\)</span> とラグの係数で補正して使う。実務では <span class="math inline">\(t\)</span> 型 (<span class="math inline">\(\tau\)</span>) が最もよく使われる。</p>
+</section>
+<section class="level3" data-number="5.6.4" id="phillipsperron-検定と-kpss-検定">
+<h3 class="anchored" data-anchor-id="phillipsperron-検定と-kpss-検定" data-number="5.6.4"><span class="header-section-number">5.6.4</span> Phillips–Perron 検定と KPSS 検定</h3>
+<p><strong>Phillips–Perron (PP) 検定</strong> <span class="citation" data-cites="phillipsperron1988">(<a href="references.html#ref-phillipsperron1988" role="doc-biblioref">Phillips &amp; Perron, 1988</a>)</span> は, ADF のようにラグを加えるのではなく, DF 統計量を誤差の自己相関や分散不均一性に合わせてノンパラメトリックに補正する。ラグの数を選ばなくてよいのが長所だが, 有限標本での性能は一般に ADF 検定のほうがよいとされる。特に, 差分 <span class="math inline">\(\Delta X_t\)</span> に強い負の MA 成分がある (例えば <span class="math inline">\(\Delta X_t = Z_t - 0.8 Z_{t-1}\)</span>) と, PP 検定は単位根を誤って棄却しすぎる (サイズが大きく歪む) ことが知られている <span class="citation" data-cites="schwert1989">(<a href="references.html#ref-schwert1989" role="doc-biblioref">Schwert, 1989</a>)</span>。PP 検定と後で述べる KPSS 検定の確定項は, 定数項のみ (<code>"constant"</code>, <code>"mu"</code>) か, 定数項 + トレンド (<code>"trend"</code>, <code>"tau"</code>) の2つの形だけを使う。</p>
+<p>ここまでの検定はすべて「単位根あり」を帰無仮説にしていた。検定は帰無仮説を棄却する証拠を探すものなので, 「棄却できない」ことは「単位根がある」ことの証拠にはならない。この点を補うのが <strong>KPSS 検定</strong> <span class="citation" data-cites="kpss1992">(<a href="references.html#ref-kpss1992" role="doc-biblioref">Kwiatkowski et al., 1992</a>)</span> で, 帰無仮説と対立仮説が逆になっている。</p>
+<ul>
+<li>帰無仮説 <span class="math inline">\(H_0\)</span>: (トレンド) 定常</li>
+<li>対立仮説 <span class="math inline">\(H_1\)</span>: 単位根過程</li>
+</ul>
+<p>ADF 検定と KPSS 検定を組み合わせると, 結論の確からしさを判断しやすい (<a class="quarto-xref" href="#tbl-adf-kpss">表 <span>5.5</span></a>)。</p>
+<div class="quarto-float quarto-figure quarto-figure-center anchored" id="tbl-adf-kpss">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adf-kpss-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.5: ADF 検定と KPSS 検定の組み合わせ
+</figcaption>
+<div aria-describedby="tbl-adf-kpss-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>KPSS: 定常を棄却しない</th>
+<th>KPSS: 定常を棄却</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>ADF: 単位根を棄却</strong></td>
+<td>定常 (両方が一致)</td>
+<td>結論が分かれる</td>
+</tr>
+<tr class="even">
+<td><strong>ADF: 単位根を棄却しない</strong></td>
+<td>データの情報が不足</td>
+<td>単位根 (両方が一致)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-11-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: KPSS 検定の考え方
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-11-contents callout-collapse collapse" id="callout-11">
+<div class="callout-body-container callout-body">
+<p>KPSS 検定は, 系列を「確定的トレンド + ランダムウォーク + 定常な誤差」に分けて考える。 <span class="math display">\[
+X_t = \alpha + \beta t + \sum_{s=1}^{t} u_s + \epsilon_t, \qquad u_s \sim \mathrm{IID}(0, \sigma_u^2)
+\]</span> ここで <span class="math inline">\(\epsilon_t\)</span> は定常な誤差である。ランダムウォークの部分の分散が <span class="math inline">\(\sigma_u^2 = 0\)</span> なら <span class="math inline">\(X_t\)</span> はトレンド定常, <span class="math inline">\(\sigma_u^2 &gt; 0\)</span> なら単位根過程である。そこで <span class="math inline">\(H_0: \sigma_u^2 = 0\)</span> を <span class="math inline">\(H_1: \sigma_u^2 &gt; 0\)</span> に対して検定する。</p>
+<p>検定統計量は, <span class="math inline">\(X_t\)</span> を確定項 (定数項, または定数項 + トレンド) に回帰した残差 <span class="math inline">\(e_t\)</span> の部分和 <span class="math inline">\(S_t = e_1 + \cdots + e_t\)</span> を使って <span class="math display">\[
+\mathrm{KPSS} = \frac{1}{T^2 \hat\sigma^2_{\mathrm{LR}}} \sum_{t=1}^{T} S_t^2
+\]</span> と計算する。<span class="math inline">\(\hat\sigma^2_{\mathrm{LR}}\)</span> は残差の長期分散 (自己相関を考慮した分散; 付録 C の <a class="quarto-xref" href="a3-math-prelim.html#sec-math-prob"><span>§ C.1</span></a>) の推定値である。ランダムウォークの部分があると部分和 <span class="math inline">\(S_t\)</span> が大きく振れるので, 統計量が大きいときに定常性を棄却する。長期分散の推定に使うラグの数で結果が変わることがあり, <code>urca::ur.kpss()</code> では <code>lags = "short"</code> (<span class="math inline">\(4(T/100)^{1/4}\)</span>) と <code>"long"</code> (<span class="math inline">\(12(T/100)^{1/4}\)</span>) を選べる。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="5.6.5" id="単位根検定の検出力">
+<h3 class="anchored" data-anchor-id="単位根検定の検出力" data-number="5.6.5"><span class="header-section-number">5.6.5</span> 単位根検定の検出力</h3>
+<p>単位根検定の最大の弱点は, <strong>検出力が低い</strong>ことである。<span class="math inline">\(\phi = 0.98\)</span> の AR(1) は定常であるが, ショックの影響が半分になるまでに約 34 期かかる。100 個程度のデータでは, ランダムウォークとほとんど区別できない (<a class="quarto-xref" href="#fig-near-unit">図 <span>5.7</span></a>)。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-hidden="true" href="#cb13-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">53</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb13-2"><a aria-hidden="true" href="#cb13-2" tabindex="-1"></a>z100 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">100</span>)</span>
+<span id="cb13-3"><a aria-hidden="true" href="#cb13-3" tabindex="-1"></a>ar_path <span class="ot">&lt;-</span> <span class="cf">function</span>(phi) <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(z100, phi, <span class="at">method =</span> <span class="st">"recursive"</span>))</span>
+<span id="cb13-4"><a aria-hidden="true" href="#cb13-4" tabindex="-1"></a><span class="fu">path</span>(<span class="fu">ar_path</span>(<span class="dv">1</span>), <span class="st">"φ = 1"</span>) <span class="sc">|</span> <span class="fu">path</span>(<span class="fu">ar_path</span>(<span class="fl">0.98</span>), <span class="st">"φ = 0.98"</span>) <span class="sc">|</span> <span class="fu">path</span>(<span class="fu">ar_path</span>(<span class="fl">0.9</span>), <span class="st">"φ = 0.9"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-near-unit">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-near-unit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-near-unit-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-near-unit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.7: 同じ乱数から作った AR(1) の人工データ (n = 100)。左から φ = 1 (ランダムウォーク), 0.98, 0.9
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a class="quarto-xref" href="#tbl-power">表 <span>5.6</span></a> は, 定常な AR(1) の人工データに ADF 検定 (形 (ii), 有意水準 5%) を当てたとき, 正しく単位根を棄却できた割合 (検出力) をシミュレーションで求めたものである。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" href="#cb14-1" tabindex="-1"></a>power_adf <span class="ot">&lt;-</span> <span class="cf">function</span>(phi, n, <span class="at">n_rep =</span> <span class="dv">200</span>) {</span>
+<span id="cb14-2"><a aria-hidden="true" href="#cb14-2" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">replicate</span>(n_rep, {</span>
+<span id="cb14-3"><a aria-hidden="true" href="#cb14-3" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar =</span> phi), <span class="at">n =</span> n))</span>
+<span id="cb14-4"><a aria-hidden="true" href="#cb14-4" tabindex="-1"></a>    t <span class="ot">&lt;-</span> <span class="fu">ur.df</span>(x, <span class="at">type =</span> <span class="st">"drift"</span>, <span class="at">lags =</span> <span class="dv">1</span>)</span>
+<span id="cb14-5"><a aria-hidden="true" href="#cb14-5" tabindex="-1"></a>    t<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> t<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="st">"5pct"</span>]</span>
+<span id="cb14-6"><a aria-hidden="true" href="#cb14-6" tabindex="-1"></a>  }))</span>
+<span id="cb14-7"><a aria-hidden="true" href="#cb14-7" tabindex="-1"></a>}</span>
+<span id="cb14-8"><a aria-hidden="true" href="#cb14-8" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">54</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb14-9"><a aria-hidden="true" href="#cb14-9" tabindex="-1"></a>pw <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">phi =</span> <span class="fu">c</span>(<span class="fl">0.9</span>, <span class="fl">0.95</span>, <span class="fl">0.98</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">500</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb14-10"><a aria-hidden="true" href="#cb14-10" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rate =</span> <span class="fu">map2_dbl</span>(phi, n, power_adf))</span>
+<span id="cb14-11"><a aria-hidden="true" href="#cb14-11" tabindex="-1"></a>pw <span class="sc">|&gt;</span></span>
+<span id="cb14-12"><a aria-hidden="true" href="#cb14-12" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n =</span> <span class="fu">paste0</span>(<span class="st">"n = "</span>, n)) <span class="sc">|&gt;</span></span>
+<span id="cb14-13"><a aria-hidden="true" href="#cb14-13" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> n, <span class="at">values_from =</span> rate) <span class="sc">|&gt;</span></span>
+<span id="cb14-14"><a aria-hidden="true" href="#cb14-14" tabindex="-1"></a>  <span class="fu">rename</span>(φ <span class="ot">=</span> phi) <span class="sc">|&gt;</span></span>
+<span id="cb14-15"><a aria-hidden="true" href="#cb14-15" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-power">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.6: ADF 検定の検出力 (定常な AR(1) で単位根を正しく棄却できた割合, 各200回のシミュレーション)
+</figcaption>
+<div aria-describedby="tbl-power-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">φ</th>
+<th style="text-align: right;">n = 100</th>
+<th style="text-align: right;">n = 500</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">0.34</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><span class="math inline">\(\phi = 0.98\)</span>, <span class="math inline">\(n = 100\)</span> では, 単位根を正しく棄却できる割合は 6% 程度にすぎない。月次データで100か月 (8年強) は短くないが, それでも「単位根を棄却できない」ことは「単位根がある」ことをほとんど意味しない。単位根検定の結果は, データの期間, 頻度, 確定項の選び方, 構造変化の有無に左右される。1つの検定の結果に頼らず, 図や経済的な意味と合わせて判断する必要がある。</p>
+</section>
+<section class="level3" data-number="5.6.6" id="検出力を高めた検定と構造変化">
+<h3 class="anchored" data-anchor-id="検出力を高めた検定と構造変化" data-number="5.6.6"><span class="header-section-number">5.6.6</span> 検出力を高めた検定と構造変化</h3>
+<p>検出力の低さを補うために, いくつかの改良が提案されている。</p>
+<ul>
+<li><strong>DF-GLS 検定</strong> <span class="citation" data-cites="ers1996">(<a href="references.html#ref-ers1996" role="doc-biblioref">Elliott et al., 1996</a>)</span>: 確定項 (定数項やトレンド) を, 最小2乗法ではなく, 単位根に近い対立仮説を想定した一般化最小2乗法 (GLS) で先に取り除いてから, DF 検定を行う。確定項の推定による検出力の損失が小さくなる。R では <code>urca::ur.ers(type = "DF-GLS")</code> で計算できる。</li>
+<li><strong>構造変化を考慮した検定</strong>: トレンドの水準や傾きが途中で一度変わると, トレンド定常な系列でも ADF 検定は単位根を棄却しにくくなる。<span class="citation" data-cites="perron1989">Perron (<a href="references.html#ref-perron1989" role="doc-biblioref">1989</a>)</span> は, 1929年の大恐慌や1973年の石油危機を構造変化として扱うと, 米国の多くのマクロ変数で単位根が棄却されることを示した。<span class="citation" data-cites="zivotandrews1992">Zivot and Andrews (<a href="references.html#ref-zivotandrews1992" role="doc-biblioref">1992</a>)</span> は, 変化の時点をデータから推定する検定を提案した (<code>urca::ur.za()</code>)。</li>
+</ul>
+<p><a class="quarto-xref" href="#tbl-power-ers">表 <span>5.7</span></a> は, <a class="quarto-xref" href="#tbl-power">表 <span>5.6</span></a> と同じ設定 (<span class="math inline">\(n = 100\)</span>, 形 (ii), ラグ 1) で, ADF 検定と DF-GLS 検定の棄却率を比べたものである。<span class="math inline">\(\phi = 1\)</span> の行は, 単位根が正しいときに誤って棄却する割合 (サイズ, 5% に近いのが望ましい) である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" href="#cb15-1" tabindex="-1"></a>reject_two <span class="ot">&lt;-</span> <span class="cf">function</span>(phi, <span class="at">n =</span> <span class="dv">100</span>, <span class="at">n_rep =</span> <span class="dv">500</span>) {</span>
+<span id="cb15-2"><a aria-hidden="true" href="#cb15-2" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">replicate</span>(n_rep, {</span>
+<span id="cb15-3"><a aria-hidden="true" href="#cb15-3" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="cf">if</span> (phi <span class="sc">==</span> <span class="dv">1</span>) <span class="fu">cumsum</span>(<span class="fu">rnorm</span>(n)) <span class="cf">else</span> <span class="fu">as.numeric</span>(<span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar =</span> phi), <span class="at">n =</span> n))</span>
+<span id="cb15-4"><a aria-hidden="true" href="#cb15-4" tabindex="-1"></a>    adf <span class="ot">&lt;-</span> <span class="fu">ur.df</span>(x, <span class="at">type =</span> <span class="st">"drift"</span>, <span class="at">lags =</span> <span class="dv">1</span>)</span>
+<span id="cb15-5"><a aria-hidden="true" href="#cb15-5" tabindex="-1"></a>    gls <span class="ot">&lt;-</span> <span class="fu">ur.ers</span>(x, <span class="at">type =</span> <span class="st">"DF-GLS"</span>, <span class="at">model =</span> <span class="st">"constant"</span>, <span class="at">lag.max =</span> <span class="dv">1</span>)</span>
+<span id="cb15-6"><a aria-hidden="true" href="#cb15-6" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">adf =</span> adf<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> adf<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="st">"5pct"</span>],</span>
+<span id="cb15-7"><a aria-hidden="true" href="#cb15-7" tabindex="-1"></a>      <span class="at">gls =</span> gls<span class="sc">@</span>teststat <span class="sc">&lt;</span> gls<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="st">"5pct"</span>])</span>
+<span id="cb15-8"><a aria-hidden="true" href="#cb15-8" tabindex="-1"></a>  })</span>
+<span id="cb15-9"><a aria-hidden="true" href="#cb15-9" tabindex="-1"></a>  <span class="fu">tibble</span>(φ <span class="ot">=</span> phi, <span class="at">ADF =</span> <span class="fu">mean</span>(r[<span class="st">"adf"</span>, ]), <span class="st">`</span><span class="at">DF-GLS</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(r[<span class="st">"gls"</span>, ]))</span>
+<span id="cb15-10"><a aria-hidden="true" href="#cb15-10" tabindex="-1"></a>}</span>
+<span id="cb15-11"><a aria-hidden="true" href="#cb15-11" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1103</span>)   <span class="co"># 人工データを R 演習とレクチャーノートでそろえるための乱数の種</span></span>
+<span id="cb15-12"><a aria-hidden="true" href="#cb15-12" tabindex="-1"></a>pw_ers <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.98</span>, <span class="fl">0.95</span>, <span class="fl">0.9</span>), reject_two)</span>
+<span id="cb15-13"><a aria-hidden="true" href="#cb15-13" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(pw_ers, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-power-ers">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-power-ers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.7: ADF 検定と DF-GLS 検定の棄却率 (n = 100, 定数項のみ, ラグ 1, 有意水準 5%, 各500回のシミュレーション)。同じ人工データに2つの検定を当てた
+</figcaption>
+<div aria-describedby="tbl-power-ers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">φ</th>
+<th style="text-align: right;">ADF</th>
+<th style="text-align: right;">DF-GLS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.07</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.27</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>サイズは ADF が 4%, DF-GLS が 7% と, どちらもおおむね 5% に近い。定常な場合 (<span class="math inline">\(\phi &lt; 1\)</span>) の棄却率は DF-GLS 検定のほうが高い (例えば <span class="math inline">\(\phi = 0.95\)</span> で ADF 15%, DF-GLS 27%)。ただし, 改良した検定でも, <span class="math inline">\(\phi = 0.98\)</span> のように単位根にごく近い場合を 100 個のデータで見分けるのは難しい。</p>
+</section>
+</section>
+<section class="level2" data-number="5.7" id="sec-unitroot-data">
+<h2 class="anchored" data-anchor-id="sec-unitroot-data" data-number="5.7"><span class="header-section-number">5.7</span> 実データ: 日経平均・ドル円・日本の長期金利</h2>
+<p>日経平均 (対数), ドル円レート (対数), 日本の10年国債利回りの月末値 (1990年以降) に, 3つの検定を当てる。それぞれ水準と1階差分の両方を調べる (<a class="quarto-xref" href="#tbl-unitroot-real">表 <span>5.8</span></a>)。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" href="#cb16-1" tabindex="-1"></a>nk_m <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"nikkei225_daily"</span>) <span class="sc">|&gt;</span> <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a aria-hidden="true" href="#cb16-2" tabindex="-1"></a>  <span class="fu">to_monthly_last</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">log_p =</span> <span class="fu">log</span>(close))</span>
+<span id="cb16-3"><a aria-hidden="true" href="#cb16-3" tabindex="-1"></a>fx_m <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"usdjpy_daily"</span>) <span class="sc">|&gt;</span> <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a aria-hidden="true" href="#cb16-4" tabindex="-1"></a>  <span class="fu">to_monthly_last</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">log_p =</span> <span class="fu">log</span>(usdjpy))</span>
+<span id="cb16-5"><a aria-hidden="true" href="#cb16-5" tabindex="-1"></a>jgb_m <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"jgb_yields_daily"</span>) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(jgb10y) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a aria-hidden="true" href="#cb16-6" tabindex="-1"></a>  <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1990-01-01"</span>)) <span class="sc">|&gt;</span> <span class="fu">to_monthly_last</span>()</span>
+<span id="cb16-7"><a aria-hidden="true" href="#cb16-7" tabindex="-1"></a>ur_real <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb16-8"><a aria-hidden="true" href="#cb16-8" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(nk_m<span class="sc">$</span>log_p,         <span class="st">"日経平均 (対数)"</span>, <span class="st">"trend"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>),</span>
+<span id="cb16-9"><a aria-hidden="true" href="#cb16-9" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(<span class="fu">diff</span>(nk_m<span class="sc">$</span>log_p),   <span class="st">"日経平均 (対数差分)"</span>, <span class="st">"drift"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>),</span>
+<span id="cb16-10"><a aria-hidden="true" href="#cb16-10" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(fx_m<span class="sc">$</span>log_p,         <span class="st">"ドル円 (対数)"</span>, <span class="st">"drift"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>),</span>
+<span id="cb16-11"><a aria-hidden="true" href="#cb16-11" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(<span class="fu">diff</span>(fx_m<span class="sc">$</span>log_p),   <span class="st">"ドル円 (対数差分)"</span>, <span class="st">"drift"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>),</span>
+<span id="cb16-12"><a aria-hidden="true" href="#cb16-12" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(jgb_m<span class="sc">$</span>jgb10y,       <span class="st">"10年金利"</span>, <span class="st">"drift"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>),</span>
+<span id="cb16-13"><a aria-hidden="true" href="#cb16-13" tabindex="-1"></a>  <span class="fu">unit_root_table</span>(<span class="fu">diff</span>(jgb_m<span class="sc">$</span>jgb10y), <span class="st">"10年金利 (差分)"</span>, <span class="st">"drift"</span>, <span class="at">lang =</span> <span class="st">"ja"</span>))</span>
+<span id="cb16-14"><a aria-hidden="true" href="#cb16-14" tabindex="-1"></a>ur_real <span class="sc">|&gt;</span></span>
+<span id="cb16-15"><a aria-hidden="true" href="#cb16-15" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">ends_with</span>(<span class="st">"棄却"</span>), yn)) <span class="sc">|&gt;</span></span>
+<span id="cb16-16"><a aria-hidden="true" href="#cb16-16" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-unitroot-real">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-unitroot-real-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 5.8: 月末値 (1990年1月〜2026年10月) の単位根検定。ADF・PP は「単位根あり」, KPSS は「定常」が帰無仮説。有意水準 5%。データ: FRED (NIKKEI225, DEXJPUS), 財務省
+</figcaption>
+<div aria-describedby="tbl-unitroot-real-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 17%"/>
+<col style="width: 15%"/>
+<col style="width: 9%"/>
+<col style="width: 11%"/>
+<col style="width: 15%"/>
+<col style="width: 14%"/>
+<col style="width: 14%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">系列</th>
+<th style="text-align: left;">確定項</th>
+<th style="text-align: right;">ADF 統計量</th>
+<th style="text-align: right;">ADF 5%臨界値</th>
+<th style="text-align: left;">ADF: 単位根を棄却</th>
+<th style="text-align: left;">PP: 単位根を棄却</th>
+<th style="text-align: left;">KPSS: 定常を棄却</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">日経平均 (対数)</td>
+<td style="text-align: left;">定数項 + トレンド</td>
+<td style="text-align: right;">-1.03</td>
+<td style="text-align: right;">-3.42</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">棄却</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">日経平均 (対数差分)</td>
+<td style="text-align: left;">定数項</td>
+<td style="text-align: right;">-11.06</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">棄却</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ドル円 (対数)</td>
+<td style="text-align: left;">定数項</td>
+<td style="text-align: right;">-1.35</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">棄却</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ドル円 (対数差分)</td>
+<td style="text-align: left;">定数項</td>
+<td style="text-align: right;">-10.58</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">-</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10年金利</td>
+<td style="text-align: left;">定数項</td>
+<td style="text-align: right;">-3.61</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">棄却</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10年金利 (差分)</td>
+<td style="text-align: left;">定数項</td>
+<td style="text-align: right;">-12.91</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">棄却</td>
+<td style="text-align: left;">棄却</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>日経平均とドル円は, 水準では ADF・PP とも単位根を棄却できず, KPSS は定常を棄却する。1階差分では ADF・PP とも単位根をはっきり棄却する。したがって, どちらも <strong>I(1) 過程</strong>とみなすのが自然である。株価や為替レートの対数がランダムウォークに近いことは, 第1章で見た「収益率にはほとんど自己相関がない」こととも整合的である。</p>
+<p>ただし, 日経平均の差分 (月次収益率) と10年金利の差分でも, KPSS 検定は定常を棄却している。KPSS 検定は, ボラティリティの大きな変化や構造変化があると, 定常な系列でも定常性を棄却しやすい。第1章で見たボラティリティ・クラスタリングは, まさにそうした変化である。</p>
+<p>10年金利は結論が分かれる。ADF は単位根を棄却するが, PP は棄却せず, KPSS は定常を棄却する (<a class="quarto-xref" href="#tbl-adf-kpss">表 <span>5.5</span></a> の「結論が分かれる」)。日本の長期金利は 1990年以降ほぼ一貫して低下し, 長くゼロ近傍にとどまった後, 最近になって上昇に転じた。「一定の平均の周りを動く定常過程」と「単位根過程」のどちらも, この期間の動きをうまく表せていない。金利は理論的には際限なく発散するとは考えにくいが, 有限の標本期間では単位根過程と区別しにくいことが多い。こうした系列を単位根過程として扱うかどうかは, 分析の目的 (短期の予測か, 長期の関係の分析か) によって判断することになる。第10章の共和分分析では, 金利を I(1) として扱う例を見る。</p>
+</section>
+<section class="level2" data-number="5.8" id="sec-bubble">
+<h2 class="anchored" data-anchor-id="sec-bubble" data-number="5.8"><span class="header-section-number">5.8</span> バブルの検出</h2>
+<p>単位根検定は「<span class="math inline">\(\phi = 1\)</span> か, <span class="math inline">\(\phi &lt; 1\)</span> か」を調べるものであった。これを逆向きに使い, 「<span class="math inline">\(\phi = 1\)</span> か, <strong><span class="math inline">\(\phi &gt; 1\)</span> か</strong>」を調べると, 資産価格の<strong>バブル</strong>を検出する道具になる。</p>
+<p><span class="math inline">\(\phi &gt; 1\)</span> の AR(1) <span class="math inline">\(X_t = \phi X_{t-1} + Z_t\)</span> は, 値が指数的に増大し続ける<strong>爆発的</strong> (explosive) な過程である。資産価格の理論では, 価格が配当などのファンダメンタルズで決まる部分を超えて, 「将来もっと高く売れる」という期待だけで上昇し続ける部分 (合理的バブル) は, このような爆発的な動きをすると考えられる。そこで, 対数価格に右側の単位根検定を当て, 「ランダムウォーク (バブルなし)」を「爆発的 (バブル)」に対して検定する。</p>
+<p>問題は, バブルは一時的な現象で, いずれ崩壊することである。全期間のデータに ADF 検定を当てても, 上昇と崩壊が打ち消し合って検出できない。そこで <span class="citation" data-cites="phillipswuyu2011">Phillips et al. (<a href="references.html#ref-phillipswuyu2011" role="doc-biblioref">2011</a>)</span> (PWY) は, データの始点を固定して終点を少しずつ延ばしながら ADF 統計量を繰り返し計算し, その最大値 (<strong>SADF 統計量</strong>) を検定に使う方法を提案した。<span class="citation" data-cites="phillipsshiyu2015">Phillips et al. (<a href="references.html#ref-phillipsshiyu2015" role="doc-biblioref">2015a</a>)</span> (PSY) はこれを拡張し, 始点も動かして最大値をとる <strong>GSADF 統計量</strong>を提案した。GSADF 検定は, 期間中に複数回のバブルがあっても検出しやすい。さらに, 各時点 <span class="math inline">\(t\)</span> について「<span class="math inline">\(t\)</span> を終点とする区間の ADF 統計量の最大値」(<strong>BSADF 統計量</strong>) を計算し, それが臨界値を超えた期間を「バブルの期間」と判定できる。</p>
+<p><a class="quarto-xref" href="#fig-bubble">図 <span>5.8</span></a> は, 1980年から1994年の日経平均 (月末値) に GSADF 検定を当てた結果である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-hidden="true" href="#cb17-1" tabindex="-1"></a>bub_periods <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">start =</span> nk_bub<span class="sc">$</span>date[stamp<span class="sc">$</span>Start], <span class="at">end =</span> nk_bub<span class="sc">$</span>date[stamp<span class="sc">$</span>End])</span>
+<span id="cb17-2"><a aria-hidden="true" href="#cb17-2" tabindex="-1"></a>p_top <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nk_bub, <span class="fu">aes</span>(date, close)) <span class="sc">+</span></span>
+<span id="cb17-3"><a aria-hidden="true" href="#cb17-3" tabindex="-1"></a>  <span class="fu">geom_rect</span>(<span class="at">data =</span> bub_periods, <span class="fu">aes</span>(<span class="at">xmin =</span> start, <span class="at">xmax =</span> end, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>),</span>
+<span id="cb17-4"><a aria-hidden="true" href="#cb17-4" tabindex="-1"></a>            <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb17-5"><a aria-hidden="true" href="#cb17-5" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">scale_y_log10</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"日経平均"</span>)</span>
+<span id="cb17-6"><a aria-hidden="true" href="#cb17-6" tabindex="-1"></a>p_bot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(bsadf, <span class="fu">aes</span>(date)) <span class="sc">+</span></span>
+<span id="cb17-7"><a aria-hidden="true" href="#cb17-7" tabindex="-1"></a>  <span class="fu">geom_rect</span>(<span class="at">data =</span> bub_periods, <span class="fu">aes</span>(<span class="at">xmin =</span> start, <span class="at">xmax =</span> end, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>),</span>
+<span id="cb17-8"><a aria-hidden="true" href="#cb17-8" tabindex="-1"></a>            <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb17-9"><a aria-hidden="true" href="#cb17-9" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> bsadf)) <span class="sc">+</span></span>
+<span id="cb17-10"><a aria-hidden="true" href="#cb17-10" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> cv95), <span class="at">colour =</span> <span class="st">"firebrick"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb17-11"><a aria-hidden="true" href="#cb17-11" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"BSADF"</span>)</span>
+<span id="cb17-12"><a aria-hidden="true" href="#cb17-12" tabindex="-1"></a>p_top <span class="sc">/</span> p_bot</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-bubble">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bubble-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="05-arima-unitroot_files/figure-html/fig-bubble-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bubble-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 5.8: 日経平均 (1980〜94年, 月末値) の PSY 検定。上: 日経平均 (対数目盛), 下: BSADF 統計量 (黒) と 95% 臨界値 (赤破線)。網掛けはバブルと判定された期間。データ: FRED (NIKKEI225)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>GSADF 統計量は 2.5 で, 95% 臨界値 2.09 を上回り, 「期間中にバブルはなかった」という帰無仮説は棄却される。BSADF 統計量が臨界値を超えた期間 (網掛け) は, 1984年03月〜1984年05月, 1986年03月〜1986年10月, 1986年11月〜1987年10月, 1988年04月〜1988年05月 である。1980年代後半の株価の急上昇の時期がとらえられている。</p>
+<p>ただし, この方法の結果を解釈するときには注意がいる。検定が捉えているのは「ランダムウォークより速い, 加速的な上昇」という<strong>統計的なパターン</strong>であり, それがファンダメンタルズから乖離したバブルかどうかは, 別の情報 (配当や利益の動き) と合わせて判断する必要がある。また, 最小の推定期間 (窓幅) やラグの選び方によって, 判定される期間は変わりうる。R では <code>exuber</code> パッケージで計算できる (以前よく使われた <code>psymonitor</code> パッケージは, 2026年10月時点で CRAN から削除されている)。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-12-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 爆発的 AR(1) の推定量
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-12-contents callout-collapse collapse" id="callout-12">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(|\phi| &gt; 1\)</span> の AR(1) <span class="math inline">\(X_t = \phi X_{t-1} + Z_t\)</span> (<span class="math inline">\(Z_t\)</span> は iid 正規, <span class="math inline">\(X_0 = 0\)</span>) では, 最小2乗推定量 <span class="math inline">\(\hat\phi\)</span> は非常に速く真の値に近づき, <span class="math display">\[
+\frac{\phi^T}{\phi^2 - 1}(\hat\phi - \phi) \ \xrightarrow{d}\ \text{コーシー分布}
+\]</span> となることが知られている (White, 1958; Anderson, 1959)。定常な場合 (<span class="math inline">\(\sqrt{T}\)</span> の速さで正規分布に近づく), 単位根の場合 (<span class="math inline">\(T\)</span> の速さで DF 分布に近づく) と並べると, <span class="math inline">\(\phi\)</span> が 1 より小さいか, 等しいか, 大きいかで, 推定量の性質がまったく異なることが分かる。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level2 unnumbered" id="まとめ">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>右上がりの時系列には, <strong>確定的トレンド</strong> (トレンド定常) と<strong>確率的トレンド</strong> (単位根, 差分定常) の2つの見方がある。後者ではショックの影響が永続し, 予測区間が広がり続ける。</li>
+<li>差分をとって ARMA を当てはめるのが <strong>ARIMA モデル</strong>, 季節差分も組み合わせるのが <strong>SARIMA モデル</strong>である。航空機モデル SARIMA<span class="math inline">\((0,1,1)\times(0,1,1)_{12}\)</span> は季節データの基準モデルである。</li>
+<li>自動選択 (<code>auto.arima()</code>) は, 差分の次数 <span class="math inline">\(d\)</span> を単位根検定で先に決め, 同じ <span class="math inline">\(d\)</span> のモデルの中で AICc により次数を選ぶ。差分の次数が異なるモデルどうしの AIC は, 通常, そのままでは比較できないので, 推定に使っていない期間の予測精度で比べ, 残差を確認する。</li>
+<li><strong>単位根検定</strong> (ADF, PP は「単位根あり」, KPSS は「定常」が帰無仮説) は, 専用の臨界値を使う。検出力が低いので, 複数の検定と図を合わせて判断する。</li>
+<li>右側の単位根検定を期間をずらしながら繰り返す <strong>PSY 検定</strong>で, バブルの期間を推定できる。</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="確認問題">
+<h2 class="unnumbered anchored" data-anchor-id="確認問題">確認問題</h2>
+<div class="ln-quiz">
+<ol type="1">
+<li>確定的トレンドのモデルと確率的トレンドのモデルで, (a) ショックの影響, (b) 遠い将来の予測区間の幅, はそれぞれどう異なるか。</li>
+<li>トレンド定常な系列 <span class="math inline">\(X_t = \alpha + \beta t + Z_t\)</span> (<span class="math inline">\(Z_t\)</span> は白色ノイズ) の1階差分 <span class="math inline">\(\Delta X_t\)</span> はどのようなモデルに従うか。そのモデルの問題点は何か。</li>
+<li>ADF 検定で通常の <span class="math inline">\(t\)</span> 分布の臨界値 (例えば <span class="math inline">\(-1.65\)</span>) を使うと, どのような誤りが起きやすいか。</li>
+<li>ある系列に ADF 検定と KPSS 検定を当てたところ, ADF は単位根を棄却せず, KPSS も定常を棄却しなかった。どう解釈すべきか。</li>
+<li><a class="quarto-xref" href="#tbl-power">表 <span>5.6</span></a> で, <span class="math inline">\(\phi = 0.98\)</span> の AR(1) の検出力が低いのはなぜか。データの期間を2倍にすると, 検出力はどうなると考えられるか。</li>
+<li>PSY 検定で「バブル」と判定された期間は, 必ずファンダメンタルズから乖離したバブルだと言えるか。</li>
+</ol>
+</div>
+</section>
+<section class="level2 unnumbered" id="この章の-r-演習">
+<h2 class="unnumbered anchored" data-anchor-id="この章の-r-演習">この章の R 演習</h2>
+<ul>
+<li>第3日 R 演習 (1)「ARIMA / SARIMA モデル: 同定・推定・診断・予測」(<a href="../lab/s03/arima.html">実行結果のページ</a>)</li>
+<li>第3日 R 演習 (2)「確率的トレンドと単位根検定 (+ バブルの検出)」(<a href="../lab/s03/uroot.html">実行結果のページ</a>)</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="文献案内">
+<h2 class="unnumbered anchored" data-anchor-id="文献案内">文献案内</h2>
+<p>単位根検定の実務的な手順 (確定項やラグの選び方) は <span class="citation" data-cites="enders2015">Enders (<a href="references.html#ref-enders2015" role="doc-biblioref">2015</a>)</span> の第4章が詳しい。</p>
+<p>バブルの検出については, 研究が多い。主なものを挙げる。</p>
+<ul>
+<li><strong>サーベイ</strong>: <span class="citation" data-cites="skrobotov2023">Skrobotov (<a href="references.html#ref-skrobotov2023" role="doc-biblioref">2023</a>)</span> (右側の単位根検定によるバブル検出の方法の総覧)。</li>
+<li><strong>リアルタイムの検出</strong>: <span class="citation" data-cites="phillipsshiyu2015b">Phillips et al. (<a href="references.html#ref-phillipsshiyu2015b" role="doc-biblioref">2015b</a>)</span> (BSADF による時点の推定の理論), <span class="citation" data-cites="phillipsshi2020">Phillips and Shi (<a href="references.html#ref-phillipsshi2020" role="doc-biblioref">2020</a>)</span> (R による実装と実例)。</li>
+<li><strong>方法の比較</strong>: <span class="citation" data-cites="monschang2021">Monschang and Wilfling (<a href="references.html#ref-monschang2021" role="doc-biblioref">2021</a>)</span> (SADF 型の方法のシミュレーションによる比較)。</li>
+<li><strong>R パッケージ</strong>: <code>exuber</code> <span class="citation" data-cites="vasilopoulos2022exuber">(<a href="references.html#ref-vasilopoulos2022exuber" role="doc-biblioref">Vasilopoulos et al., 2022</a>)</span>。</li>
+<li><strong>数理ファイナンスの見方</strong>: <span class="citation" data-cites="jarrowprotter2010">Jarrow et al. (<a href="references.html#ref-jarrowprotter2010" role="doc-biblioref">2010</a>)</span>, <span class="citation" data-cites="protter2013">Protter (<a href="references.html#ref-protter2013" role="doc-biblioref">2013</a>)</span> は, バブルを「価格過程が (狭義の) 局所マルチンゲールになること」として定義する。</li>
+<li><strong>経済物理学の見方</strong>: <span class="citation" data-cites="johansenledoitsornette2000">Johansen et al. (<a href="references.html#ref-johansenledoitsornette2000" role="doc-biblioref">2000</a>)</span>, <span class="citation" data-cites="sornette2017">Sornette (<a href="references.html#ref-sornette2017" role="doc-biblioref">2017</a>)</span> は, 暴落の前の加速的な上昇を対数周期的な振動を伴うべき乗則 (LPPLS モデル) で表す。</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="参考書の対応箇所">
+<h2 class="unnumbered anchored" data-anchor-id="参考書の対応箇所">参考書の対応箇所</h2>
+<ul>
+<li><span class="citation" data-cites="tsay2013">Tsay (<a href="references.html#ref-tsay2013" role="doc-biblioref">2013</a>)</span>, 第2章 (2.7 節以降), 第3章</li>
+<li><span class="citation" data-cites="okimoto2010">沖本 (<a href="references.html#ref-okimoto2010" role="doc-biblioref">2010</a>)</span>, 第5章 (単位根過程, 単位根検定)</li>
+<li><span class="citation" data-cites="hyndman2021">Hyndman and Athanasopoulos (<a href="references.html#ref-hyndman2021" role="doc-biblioref">2021</a>)</span>, 第9章 (ARIMA モデル, 季節 ARIMA, <code>auto.arima</code> の考え方)</li>
+<li><span class="citation" data-cites="brockwell2016">Brockwell and Davis (<a href="references.html#ref-brockwell2016" role="doc-biblioref">2016</a>)</span>, 第6章 (ARIMA, SARIMA)</li>
+<li><span class="citation" data-cites="box2015">Box et al. (<a href="references.html#ref-box2015" role="doc-biblioref">2015</a>)</span> (航空機モデル)</li>
+</ul>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" id="refs" role="list" style="display: none">
+<div class="csl-entry" id="ref-boxjenkins1970" role="listitem">
+Box, G. E. P., &amp; Jenkins, G. M. (1970). <em>Time Series Analysis: Forecasting and Control</em>. Holden-Day.
+</div>
+<div class="csl-entry" id="ref-box2015" role="listitem">
+Box, G. E. P., Jenkins, G. M., Reinsel, G. C., &amp; Ljung, G. M. (2015). <em>Time Series Analysis: Forecasting and Control</em> (5th ed.). Wiley.
+</div>
+<div class="csl-entry" id="ref-brockwell2016" role="listitem">
+Brockwell, P. J., &amp; Davis, R. A. (2016). <em>Introduction to Time Series and Forecasting</em> (3rd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-dickeyfuller1979" role="listitem">
+Dickey, D. A., &amp; Fuller, W. A. (1979). Distribution of the Estimators for Autoregressive Time Series with a Unit Root. <em>Journal of the American Statistical Association</em>, <em>74</em>(366), 427–431.
+</div>
+<div class="csl-entry" id="ref-dickeyfuller1981" role="listitem">
+Dickey, D. A., &amp; Fuller, W. A. (1981). Likelihood Ratio Statistics for Autoregressive Time Series with a Unit Root. <em>Econometrica</em>, <em>49</em>(4), 1057–1072.
+</div>
+<div class="csl-entry" id="ref-doladoetal1990" role="listitem">
+Dolado, J. J., Jenkinson, T., &amp; Sosvilla-Rivero, S. (1990). Cointegration and Unit Roots. <em>Journal of Economic Surveys</em>, <em>4</em>(3), 249–273.
+</div>
+<div class="csl-entry" id="ref-ers1996" role="listitem">
+Elliott, G., Rothenberg, T. J., &amp; Stock, J. H. (1996). Efficient Tests for an Autoregressive Unit Root. <em>Econometrica</em>, <em>64</em>(4), 813–836.
+</div>
+<div class="csl-entry" id="ref-enders2015" role="listitem">
+Enders, W. (2015). <em>Applied Econometric Time Series</em> (4th ed.). Wiley.
+</div>
+<div class="csl-entry" id="ref-hyndman2021" role="listitem">
+Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and Practice</em> (3rd ed.). OTexts. <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a>
+</div>
+<div class="csl-entry" id="ref-hyndmankhandakar2008" role="listitem">
+Hyndman, R. J., &amp; Khandakar, Y. (2008). Automatic Time Series Forecasting: The forecast Package for <span>R</span>. <em>Journal of Statistical Software</em>, <em>27</em>(3), 1–22.
+</div>
+<div class="csl-entry" id="ref-jarrowprotter2010" role="listitem">
+Jarrow, R. A., Protter, P., &amp; Shimbo, K. (2010). Asset Price Bubbles in Incomplete Markets. <em>Mathematical Finance</em>, <em>20</em>(2), 145–185.
+</div>
+<div class="csl-entry" id="ref-johansenledoitsornette2000" role="listitem">
+Johansen, A., Ledoit, O., &amp; Sornette, D. (2000). Crashes as Critical Points. <em>International Journal of Theoretical and Applied Finance</em>, <em>3</em>(2), 219–255.
+</div>
+<div class="csl-entry" id="ref-kpss1992" role="listitem">
+Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., &amp; Shin, Y. (1992). Testing the Null Hypothesis of Stationarity against the Alternative of a Unit Root: How Sure Are We That Economic Time Series Have a Unit Root? <em>Journal of Econometrics</em>, <em>54</em>(1–3), 159–178.
+</div>
+<div class="csl-entry" id="ref-mackinnon1996" role="listitem">
+MacKinnon, J. G. (1996). Numerical Distribution Functions for Unit Root and Cointegration Tests. <em>Journal of Applied Econometrics</em>, <em>11</em>(6), 601–618.
+</div>
+<div class="csl-entry" id="ref-monschang2021" role="listitem">
+Monschang, V., &amp; Wilfling, B. (2021). Sup-<span>ADF</span>-Style Bubble-Detection Methods Under Test. <em>Empirical Economics</em>, <em>61</em>(1), 145–172. <a href="https://doi.org/10.1007/s00181-020-01859-7">https://doi.org/10.1007/s00181-020-01859-7</a>
+</div>
+<div class="csl-entry" id="ref-nelsonplosser1982" role="listitem">
+Nelson, C. R., &amp; Plosser, C. I. (1982). Trends and Random Walks in Macroeconomic Time Series: Some Evidence and Implications. <em>Journal of Monetary Economics</em>, <em>10</em>(2), 139–162.
+</div>
+<div class="csl-entry" id="ref-ngperron1995" role="listitem">
+Ng, S., &amp; Perron, P. (1995). Unit Root Tests in <span>ARMA</span> Models with Data-Dependent Methods for the Selection of the Truncation Lag. <em>Journal of the American Statistical Association</em>, <em>90</em>(429), 268–281.
+</div>
+<div class="csl-entry" id="ref-perron1989" role="listitem">
+Perron, P. (1989). The Great Crash, the Oil Price Shock, and the Unit Root Hypothesis. <em>Econometrica</em>, <em>57</em>(6), 1361–1401.
+</div>
+<div class="csl-entry" id="ref-phillipsperron1988" role="listitem">
+Phillips, P. C. B., &amp; Perron, P. (1988). Testing for a Unit Root in Time Series Regression. <em>Biometrika</em>, <em>75</em>(2), 335–346.
+</div>
+<div class="csl-entry" id="ref-phillipsshi2020" role="listitem">
+Phillips, P. C. B., &amp; Shi, S. (2020). Real Time Monitoring of Asset Markets: Bubbles and Crises. In H. D. Vinod &amp; C. R. Rao (Eds.), <em>Financial, Macro and Micro Econometrics Using <span>R</span></em> (Vol. 42, pp. 61–80). Elsevier. <a href="https://doi.org/10.1016/bs.host.2018.12.002">https://doi.org/10.1016/bs.host.2018.12.002</a>
+</div>
+<div class="csl-entry" id="ref-phillipsshiyu2015" role="listitem">
+Phillips, P. C. B., Shi, S., &amp; Yu, J. (2015a). Testing for Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the <span>S&amp;P</span> 500. <em>International Economic Review</em>, <em>56</em>(4), 1043–1078.
+</div>
+<div class="csl-entry" id="ref-phillipsshiyu2015b" role="listitem">
+Phillips, P. C. B., Shi, S., &amp; Yu, J. (2015b). Testing for Multiple Bubbles: Limit Theory of Real-Time Detectors. <em>International Economic Review</em>, <em>56</em>(4), 1079–1134.
+</div>
+<div class="csl-entry" id="ref-phillipswuyu2011" role="listitem">
+Phillips, P. C. B., Wu, Y., &amp; Yu, J. (2011). Explosive Behavior in the 1990s <span>Nasdaq</span>: When Did Exuberance Escalate Asset Values? <em>International Economic Review</em>, <em>52</em>(1), 201–226.
+</div>
+<div class="csl-entry" id="ref-protter2013" role="listitem">
+Protter, P. (2013). A Mathematical Theory of Financial Bubbles. In V. Henderson &amp; R. Sircar (Eds.), <em>Paris-Princeton Lectures on Mathematical Finance 2013</em> (Vol. 2081). Springer. <a href="https://doi.org/10.1007/978-3-319-00413-6_1">https://doi.org/10.1007/978-3-319-00413-6_1</a>
+</div>
+<div class="csl-entry" id="ref-saiddickey1984" role="listitem">
+Said, S. E., &amp; Dickey, D. A. (1984). Testing for Unit Roots in Autoregressive-Moving Average Models of Unknown Order. <em>Biometrika</em>, <em>71</em>(3), 599–607.
+</div>
+<div class="csl-entry" id="ref-schwert1989" role="listitem">
+Schwert, G. W. (1989). Tests for Unit Roots: A <span>M</span>onte <span>C</span>arlo Investigation. <em>Journal of Business &amp; Economic Statistics</em>, <em>7</em>(2), 147–159.
+</div>
+<div class="csl-entry" id="ref-skrobotov2023" role="listitem">
+Skrobotov, A. (2023). Testing for Explosive Bubbles: A Review. <em>Dependence Modeling</em>, <em>11</em>(1), 1–26. <a href="https://doi.org/10.1515/demo-2022-0152">https://doi.org/10.1515/demo-2022-0152</a>
+</div>
+<div class="csl-entry" id="ref-sornette2017" role="listitem">
+Sornette, D. (2017). <em>Why Stock Markets Crash: Critical Events in Complex Financial Systems</em> (Revised). Princeton University Press.
+</div>
+<div class="csl-entry" id="ref-tsay2013" role="listitem">
+Tsay, R. S. (2013). <em>An Introduction to Analysis of Financial Data with <span>R</span></em>. Wiley.
+</div>
+<div class="csl-entry" id="ref-vasilopoulos2022exuber" role="listitem">
+Vasilopoulos, K., Pavlidis, E., &amp; Martínez-García, E. (2022). <span>exuber</span>: Recursive Right-Tailed Unit Root Testing with <span>R</span>. <em>Journal of Statistical Software</em>, <em>103</em>(10). <a href="https://doi.org/10.18637/jss.v103.i10">https://doi.org/10.18637/jss.v103.i10</a>
+</div>
+<div class="csl-entry" id="ref-zivotandrews1992" role="listitem">
+Zivot, E., &amp; Andrews, D. W. K. (1992). Further Evidence on the Great Crash, the Oil-Price Shock, and the Unit-Root Hypothesis. <em>Journal of Business &amp; Economic Statistics</em>, <em>10</em>(3), 251–270.
+</div>
+<div class="csl-entry" id="ref-okimoto2010" role="listitem">
+沖本竜義 (2010). 『計量時系列分析』朝倉書店.
+</div>
+</div>
+</section>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+<div class="nav-page nav-page-previous">
+<a aria-label="トレンドと季節性" class="pagination-link" href="./04-trend-seasonality.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span>
+</a>
+</div>
+
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>

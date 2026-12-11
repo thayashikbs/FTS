@@ -223,14 +223,14 @@ window.Quarto = {
 </li>
 <li class="sidebar-item">
 <div class="sidebar-item-container">
-<span class="sidebar-item-text sidebar-link text-muted">
-<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> (準備中)</span>
+<a class="sidebar-item-text sidebar-link" href="./04-trend-seasonality.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span></a>
 </div>
 </li>
 <li class="sidebar-item">
 <div class="sidebar-item-container">
-<span class="sidebar-item-text sidebar-link text-muted">
-<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> (準備中)</span>
+<a class="sidebar-item-text sidebar-link" href="./05-arima-unitroot.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span></a>
 </div>
 </li>
 <li class="sidebar-item">
@@ -747,7 +747,7 @@ x_t = \phi^t x_0 + \sum_{j=0}^{t-1}\phi^j w_{t-j}
 </section>
 <section class="level3" data-number="C.3.4" id="sec-math-unitroot">
 <h3 class="anchored" data-anchor-id="sec-math-unitroot" data-number="C.3.4"><span class="header-section-number">C.3.4</span> 単位根と季節単位根</h3>
-<p>特性方程式が <span class="math inline">\(z = 1\)</span> を解に持つとき, AR 多項式は <span class="math inline">\(\phi(z) = (1 - z)\psi(z)\)</span> と因数分解できる。これが<strong>単位根</strong>である (<span>§ 5.1</span>)。例えば <span class="math inline">\(X_t = 0.3X_{t-1} + 0.7X_{t-2} + Z_t\)</span> では <span class="math inline">\(\phi_1 + \phi_2 = 1\)</span> なので <span class="math inline">\(\phi(1) = 0\)</span> で, <span class="math display">\[
+<p>特性方程式が <span class="math inline">\(z = 1\)</span> を解に持つとき, AR 多項式は <span class="math inline">\(\phi(z) = (1 - z)\psi(z)\)</span> と因数分解できる。これが<strong>単位根</strong>である (<a class="quarto-xref" href="05-arima-unitroot.html#sec-stoch-trend"><span>§ 5.1</span></a>)。例えば <span class="math inline">\(X_t = 0.3X_{t-1} + 0.7X_{t-2} + Z_t\)</span> では <span class="math inline">\(\phi_1 + \phi_2 = 1\)</span> なので <span class="math inline">\(\phi(1) = 0\)</span> で, <span class="math display">\[
 1 - 0.3z - 0.7z^2 = (1 - z)(1 + 0.7z)
 \]</span> と分解できる。したがって <span class="math inline">\((1 + 0.7B)(1 - B)X_t = Z_t\)</span>, つまり差分 <span class="math inline">\(\Delta X_t\)</span> が定常な AR(1) <span class="math inline">\(\Delta X_t = -0.7\,\Delta X_{t-1} + Z_t\)</span> に従う。見かけ上は非定常な AR(2) だが, 中身は ARIMA(1,1,0) である (<a class="quarto-xref" href="#fig-a3-ar2-region">図 <span>C.6</span></a> の点 (0.3, 0.7) は三角形の辺の上にある)。</p>
 <p>単位円の上の解は <span class="math inline">\(z = 1\)</span> だけではない。<span class="math inline">\(z = -1\)</span> を解に持つ <span class="math inline">\((1 + B)X_t = Z_t\)</span>, つまり <span class="math inline">\(X_t = -X_{t-1} + Z_t\)</span> は, 1期ごとに符号が入れ替わる動きの影響がいつまでも残る非定常過程である。これは周期 2 の季節性に単位根がある場合にあたる。一般に季節差分の多項式 <span class="math inline">\(1 - z^s\)</span> は, 単位円の上に <span class="math inline">\(s\)</span> 個の解 <span class="math inline">\(z = e^{2\pi i k/s}\)</span> (<span class="math inline">\(k = 0, 1, \ldots, s-1\)</span>) を持つ (<a class="quarto-xref" href="#sec-math-complex"><span>§ C.4</span></a>)。<span class="math inline">\(k = 0\)</span> が通常の単位根 (<span class="math inline">\(z = 1\)</span>), それ以外が季節の周波数の単位根である。季節差分 <span class="math inline">\(\Delta_s\)</span> をとるのは, これらの単位根をまとめて取り除くことにあたる。どの周波数に単位根があるかを個別に検定する方法として, HEGY 検定 <span class="citation" data-cites="hylleberg1990">(<a href="references.html#ref-hylleberg1990" role="doc-biblioref">Hylleberg et al., 1990</a>)</span> がある。</p>
@@ -954,7 +954,7 @@ f(x_1, \ldots, x_n) = f(x_1)\prod_{t=2}^n f(x_t \mid x_{t-1}, \ldots, x_1)
 <section class="level3" data-number="C.6.3" id="情報量規準">
 <h3 class="anchored" data-anchor-id="情報量規準" data-number="C.6.3"><span class="header-section-number">C.6.3</span> 情報量規準</h3>
 <p>尤度は, パラメータを増やすほど (入れ子のモデルなら) 大きくなるので, 尤度だけでモデルを選ぶと過大なモデルを選んでしまう。<strong>情報量規準</strong>は, 当てはまりのよさ (<span class="math inline">\(-2\ell\)</span>) にパラメータの数 <span class="math inline">\(k\)</span> に応じた罰則を加えたもので, 小さいほどよい (<a class="quarto-xref" href="03-arma.html#eq-ic">式 <span>3.4</span></a>)。AIC (<span class="math inline">\(+2k\)</span>) は, 将来のデータに対する予測のよさ (Kullback–Leibler 情報量の意味での近さ) を目安にする規準として導かれた <span class="citation" data-cites="akaike1974">(<a href="references.html#ref-akaike1974" role="doc-biblioref">Akaike, 1974</a>)</span>。BIC (<span class="math inline">\(+k\log n\)</span>) は罰則が強く, 真のモデルが候補に含まれていれば, 標本が大きくなるとそれを選ぶ確率が 1 に近づく (一致性) という性質を持つ <span class="citation" data-cites="schwarz1978">(<a href="references.html#ref-schwarz1978" role="doc-biblioref">Schwarz, 1978</a>)</span>。どちらがよいかは目的によるとされ, 予測を重視するなら AIC, 簡潔なモデルを重視するなら BIC が使われることが多い。</p>
-<p>情報量規準で比べるモデルどうしは, <strong>同じデータに対する尤度</strong>でなければならない。差分の次数が異なるモデルの比較に注意が要るのはこのためである (<span>§ 5.4</span> の「発展」)。</p>
+<p>情報量規準で比べるモデルどうしは, <strong>同じデータに対する尤度</strong>でなければならない。差分の次数が異なるモデルの比較に注意が要るのはこのためである (<a class="quarto-xref" href="05-arima-unitroot.html#sec-auto-arima"><span>§ 5.4</span></a> の「発展」)。</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-3-contents" data-bs-toggle="collapse">
 <div class="callout-icon-container">

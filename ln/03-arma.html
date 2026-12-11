@@ -86,7 +86,7 @@ div.csl-indent {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta content="./" name="quarto:offset"/>
-
+<link href="./04-trend-seasonality.html" rel="next"/>
 <link href="./02-stationarity.html" rel="prev"/>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -224,14 +224,14 @@ window.Quarto = {
 </li>
 <li class="sidebar-item">
 <div class="sidebar-item-container">
-<span class="sidebar-item-text sidebar-link text-muted">
-<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> (準備中)</span>
+<a class="sidebar-item-text sidebar-link" href="./04-trend-seasonality.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span></a>
 </div>
 </li>
 <li class="sidebar-item">
 <div class="sidebar-item-container">
-<span class="sidebar-item-text sidebar-link text-muted">
-<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> (準備中)</span>
+<a class="sidebar-item-text sidebar-link" href="./05-arima-unitroot.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span></a>
 </div>
 </li>
 <li class="sidebar-item">
@@ -537,7 +537,7 @@ X_t = c + \phi_1 X_{t-1} + \cdots + \phi_p X_{t-p} + Z_t + \theta_1 Z_{t-1} + \c
 \tag{3.3}\]</span></span> を満たす定常な過程を ARMA(<span class="math inline">\(p, q\)</span>) モデルと呼ぶ。平均を 0 とすれば <span class="math inline">\(\phi(B)X_t = \theta(B)Z_t\)</span> と書ける。ただし, AR 多項式 <span class="math inline">\(\phi(z)\)</span> と MA 多項式 <span class="math inline">\(\theta(z)\)</span> は共通の因子を持たないとする。</p>
 </div>
 </div>
-<p>ARMA モデルを使う理由は, <strong>節約</strong> (parsimony) である。第2章で見たように, 定常な過程は (Wold 分解により) 過去のショックの無限個の加重和 <span class="math inline">\(X_t = \sum_j \psi_j Z_{t-j}\)</span> で表せる。純粋な AR や MA でこれを近似しようとすると, 多くのパラメータが必要になることがある。AR と MA を組み合わせると, 少ないパラメータで多様な自己相関の形を表せる。</p>
+<p>ARMA モデルを使う理由は, <strong>倹約</strong> (parsimony) である。第2章で見たように, 定常な過程は (Wold 分解により) 過去のショックの無限個の加重和 <span class="math inline">\(X_t = \sum_j \psi_j Z_{t-j}\)</span> で表せる。純粋な AR や MA でこれを近似しようとすると, 多くのパラメータが必要になることがある。AR と MA を組み合わせると, 少ないパラメータで多様な自己相関の形を表せる。</p>
 <section class="level3" data-number="3.2.1" id="つの表現">
 <h3 class="anchored" data-anchor-id="つの表現" data-number="3.2.1"><span class="header-section-number">3.2.1</span> 3つの表現</h3>
 <p>因果的で反転可能な ARMA モデルは, 次の3通りに書ける。</p>
@@ -1623,7 +1623,11 @@ Tsay, R. S., &amp; Tiao, G. C. (1984). Consistent Estimates of Autoregressive Pa
 <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span>
 </a>
 </div>
-
+<div class="nav-page nav-page-next">
+<a aria-label="トレンドと季節性" class="pagination-link" href="./04-trend-seasonality.html">
+<span class="nav-page-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
 </nav>
 </div> <!-- /content -->
 <footer class="footer">

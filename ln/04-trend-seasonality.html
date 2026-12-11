@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+
+<html lang="ja" xml:lang="ja" xmlns="http://www.w3.org/1999/xhtml"><head>
+<meta charset="utf-8"/>
+<meta content="quarto-1.11.9" name="generator"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>4  トレンドと季節性 – 金融時系列解析 レクチャーノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta content="./" name="quarto:offset"/>
+<link href="./05-arima-unitroot.html" rel="next"/>
+<link href="./03-arma.html" rel="prev"/>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet"/>
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" id="quarto-text-highlighting-styles" rel="stylesheet"/>
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet"/>
+<link append-hash="true" data-mode="light" href="site_libs/bootstrap/bootstrap-0a87c7b8f262361b8dd4888aea5a13d3.min.css" id="quarto-bootstrap" rel="stylesheet"/>
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+<link href="ln.css" rel="stylesheet"/>
+</head>
+<body class="nav-sidebar floating quarto-light"><a class="visually-hidden-focusable" href="#quarto-document-content" id="quarto-skip-link">メインコンテンツにスキップ</a>
+<div id="quarto-search-results"></div>
+<header class="headroom fixed-top" id="quarto-header">
+<nav aria-label="ツールバー" class="quarto-secondary-nav">
+<div class="container-fluid d-flex">
+<button aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" class="quarto-btn-toggle btn" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }" role="button" type="button">
+<i class="bi bi-layout-text-sidebar-reverse"></i>
+</button>
+<nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./04-trend-seasonality.html"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></a></li></ol></nav>
+<a class="flex-grow-1" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+</a>
+<button aria-label="サーチ" class="btn quarto-search-button" onclick="window.quartoOpenSearch();" type="button">
+<i class="bi bi-search"></i>
+</button>
+</div>
+</nav>
+</header>
+<!-- content -->
+<div class="quarto-container page-columns page-rows-contents page-layout-article" id="quarto-content">
+<!-- sidebar -->
+<nav aria-label="ウェブサイト" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" id="quarto-sidebar">
+<div class="pt-lg-2 mt-2 text-left sidebar-header">
+<div class="sidebar-title mb-0 py-0">
+<a href="./">金融時系列解析 レクチャーノート</a>
+<div class="sidebar-tools-main">
+<a aria-label="R 演習 (スクリプトの実行結果)" class="quarto-navigation-tool px-1" href="./../lab/index.html" title="R 演習 (スクリプトの実行結果)"><i class="bi bi-code-square"></i></a>
+</div>
+</div>
+</div>
+<div class="mt-2 flex-shrink-0 align-items-center">
+<div class="sidebar-search">
+<div class="" id="quarto-search" title="サーチ"></div>
+</div>
+</div>
+<div class="sidebar-menu-container">
+<ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./index.html">
+<span class="menu-text">はじめに</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-1" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-1" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-1-label">第I部 一変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-1">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./01-stylized-facts.html">
+<span class="menu-text"><span class="chapter-number">1</span>  <span class="chapter-title">金融時系列データの特徴</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./02-stationarity.html">
+<span class="menu-text"><span class="chapter-number">2</span>  <span class="chapter-title">定常性と自己相関</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./03-arma.html">
+<span class="menu-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link active" href="./04-trend-seasonality.html">
+<span class="menu-text"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./05-arima-unitroot.html">
+<span class="menu-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span></a>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">6</span>  <span class="chapter-title">時系列回帰</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">7</span>  <span class="chapter-title">GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">8</span>  <span class="chapter-title">長期記憶と非線形モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-2" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-2" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-2-label">第II部 多変量の時系列モデル</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-2">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">9</span>  <span class="chapter-title">VAR モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">10</span>  <span class="chapter-title">共和分と誤差修正モデル</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">11</span>  <span class="chapter-title">多変量 GARCH モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-3" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-3" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-3-label">第III部 状態空間モデルと新しい手法</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-3">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">12</span>  <span class="chapter-title">状態空間モデル (1): 考え方とカルマンフィルター</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">13</span>  <span class="chapter-title">状態空間モデル (2): 応用</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">14</span>  <span class="chapter-title">生成モデルと時系列基盤モデル</span></span> (準備中)</span>
+</div>
+</li>
+</ul>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./references.html">
+<span class="menu-text">参考文献</span></a>
+</div>
+</li>
+<li class="sidebar-item sidebar-item-section">
+<div class="sidebar-item-container">
+<button aria-controls="quarto-sidebar-section-4" aria-expanded="true" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-target="#quarto-sidebar-section-4" data-bs-toggle="collapse" type="button">
+<span class="menu-text" id="quarto-sidebar-section-4-label">付録</span><i aria-hidden="true" class="bi bi-chevron-right"></i></button>
+</div>
+<ul aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show" id="quarto-sidebar-section-4">
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">A</span>  <span class="chapter-title">スペクトル解析</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<span class="sidebar-item-text sidebar-link text-muted">
+<span class="menu-text"><span class="chapter-number">B</span>  <span class="chapter-title">高頻度データ</span></span> (準備中)</span>
+</div>
+</li>
+<li class="sidebar-item">
+<div class="sidebar-item-container">
+<a class="sidebar-item-text sidebar-link" href="./a3-math-prelim.html">
+<span class="menu-text"><span class="chapter-number">C</span>  <span class="chapter-title">数学的準備</span></span></a>
+</div>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<div class="quarto-sidebar-collapse-item" data-bs-target=".quarto-sidebar-collapse-item" data-bs-toggle="collapse" id="quarto-sidebar-glass"></div>
+<!-- margin-sidebar -->
+<div class="sidebar margin-sidebar" id="quarto-margin-sidebar">
+<nav aria-labelledby="toc-title" class="toc-active" id="TOC" role="doc-toc">
+<h2 id="toc-title">目次</h2>
+<ul>
+<li><a class="nav-link active" data-scroll-target="#sec-components" href="#sec-components" id="toc-sec-components"><span class="header-section-number">4.1</span> 時系列の成分</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-ma-trend" href="#sec-ma-trend" id="toc-sec-ma-trend"><span class="header-section-number">4.2</span> 移動平均によるトレンドの推定</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-decompose" href="#sec-decompose" id="toc-sec-decompose"><span class="header-section-number">4.3</span> 古典的分解と STL</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#古典的分解" href="#古典的分解" id="toc-古典的分解"><span class="header-section-number">4.3.1</span> 古典的分解</a></li>
+<li><a class="nav-link" data-scroll-target="#stl-分解" href="#stl-分解" id="toc-stl-分解"><span class="header-section-number">4.3.2</span> STL 分解</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-diff" href="#sec-diff" id="toc-sec-diff"><span class="header-section-number">4.4</span> 差分によるトレンドと季節性の除去</a></li>
+<li><a class="nav-link" data-scroll-target="#sec-exp-smoothing" href="#sec-exp-smoothing" id="toc-sec-exp-smoothing"><span class="header-section-number">4.5</span> 指数平滑化と Holt–Winters 法</a>
+<ul class="collapse">
+<li><a class="nav-link" data-scroll-target="#単純指数平滑化" href="#単純指数平滑化" id="toc-単純指数平滑化"><span class="header-section-number">4.5.1</span> 単純指数平滑化</a></li>
+<li><a class="nav-link" data-scroll-target="#holt-法と-holtwinters-法" href="#holt-法と-holtwinters-法" id="toc-holt-法と-holtwinters-法"><span class="header-section-number">4.5.2</span> Holt 法と Holt–Winters 法</a></li>
+<li><a class="nav-link" data-scroll-target="#ets-指数平滑化の統計モデル" href="#ets-指数平滑化の統計モデル" id="toc-ets-指数平滑化の統計モデル"><span class="header-section-number">4.5.3</span> ETS: 指数平滑化の統計モデル</a></li>
+<li><a class="nav-link" data-scroll-target="#予測の比較" href="#予測の比較" id="toc-予測の比較"><span class="header-section-number">4.5.4</span> 予測の比較</a></li>
+</ul></li>
+<li><a class="nav-link" data-scroll-target="#sec-prophet" href="#sec-prophet" id="toc-sec-prophet"><span class="header-section-number">4.6</span> 発展: 新しい予測ツール</a></li>
+<li><a class="nav-link" data-scroll-target="#分解からモデルへ" href="#分解からモデルへ" id="toc-分解からモデルへ">分解からモデルへ</a></li>
+<li><a class="nav-link" data-scroll-target="#まとめ" href="#まとめ" id="toc-まとめ">まとめ</a></li>
+<li><a class="nav-link" data-scroll-target="#確認問題" href="#確認問題" id="toc-確認問題">確認問題</a></li>
+<li><a class="nav-link" data-scroll-target="#この章の-r-演習" href="#この章の-r-演習" id="toc-この章の-r-演習">この章の R 演習</a></li>
+<li><a class="nav-link" data-scroll-target="#参考書の対応箇所" href="#参考書の対応箇所" id="toc-参考書の対応箇所">参考書の対応箇所</a></li>
+</ul>
+</nav>
+</div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+<header class="quarto-title-block default" id="title-block-header"><nav aria-label="パンくずリスト" class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-stylized-facts.html">第I部 一変量の時系列モデル</a></li><li class="breadcrumb-item"><a href="./04-trend-seasonality.html"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="quarto-section-identifier" id="sec-trend"><span class="chapter-number">4</span>  <span class="chapter-title">トレンドと季節性</span></span></h1>
+</div>
+<div class="quarto-title-meta">
+</div>
+</header>
+<p>第3章の ARMA モデルは, 定常な時系列を対象としていた。しかし, 実際の経済・金融データの多くは, 長期的に上昇・下降する<strong>トレンド</strong>や, 1年周期で繰り返す<strong>季節性</strong>を持ち, そのままでは定常ではない。この章では, 時系列をトレンド・季節性・不規則変動という成分に分けて捉える方法と, それを予測に使う<strong>指数平滑化</strong>の方法を学ぶ。</p>
+<p>これらは, モデルの厳密な確率的性質よりも「データを見て, 構造を取り出す」ことに重点を置いた方法である。実務 (売上や需要の予測, 季節調整) で広く使われているうえ, 第5章で学ぶ ARIMA モデルの準備にもなる。</p>
+<section class="level2" data-number="4.1" id="sec-components">
+<h2 class="anchored" data-anchor-id="sec-components" data-number="4.1"><span class="header-section-number">4.1</span> 時系列の成分</h2>
+<p>多くの時系列は, 次の成分の組み合わせとして捉えられる。</p>
+<ul>
+<li><strong>トレンド</strong> (傾向変動) <span class="math inline">\(m_t\)</span>: 長期的な水準の動き。</li>
+<li><strong>季節性</strong> (季節変動) <span class="math inline">\(s_t\)</span>: 1年 (月次なら 12 期, 四半期なら 4 期) などの決まった周期で繰り返すパターン。</li>
+<li><strong>不規則変動</strong> <span class="math inline">\(e_t\)</span>: 上の2つで説明できない残りの部分。</li>
+</ul>
+<p>景気循環のような, 周期が一定でない数年単位の波 (<strong>循環変動</strong>) を別の成分とすることもあるが, ここではトレンドに含めて扱う。成分の組み合わせ方には2通りある。</p>
+<p><span id="eq-decomp"><span class="math display">\[
+\text{加法モデル}: \ X_t = m_t + s_t + e_t, \qquad
+\text{乗法モデル}: \ X_t = m_t \times s_t \times e_t
+\tag{4.1}\]</span></span></p>
+<p>注意したいのは, 観測できるのは合計の <span class="math inline">\(X_t\)</span> だけであり, 成分そのものは観測できないことである。1本の系列を成分に分ける方法は無数にあり, 分解の結果は「トレンドとは何か (どのくらい滑らかか)」「季節性はどのくらい変化してよいか」についての分析者の仮定に依存する。以下で見る方法は, それぞれ異なる仮定に立っている。</p>
+<p>加法モデルでは季節変動の<strong>幅</strong>が一定, 乗法モデルでは季節変動の幅が水準に<strong>比例</strong>する。乗法モデルは, 対数をとると <span class="math inline">\(\log X_t = \log m_t + \log s_t + \log e_t\)</span> と加法モデルになる。経済データでは, 水準が大きくなるほど季節変動の幅も大きくなることが多いので, 対数をとって加法モデルで扱うのが一般的である。</p>
+<p><a class="quarto-xref" href="#fig-retail">図 <span>4.1</span></a> は, 米国の小売売上高 (季節調整前) である。右肩上がりのトレンドと, 毎年 12 月に大きく跳ね上がる季節性がはっきり見える。季節変動の幅は水準とともに大きくなっており, 乗法モデルが適している。対数をとると, 季節変動の幅はほぼ一定になる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">date =</span> um<span class="sc">$</span>date, <span class="st">`</span><span class="at">水準 (10億ドル)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.numeric</span>(retail),</span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a>       対数 <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="fu">log</span>(retail))) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>  <span class="fu">plot_components</span>()</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-retail">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-retail-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.1: 米国の小売売上高 (季節調整前, 月次)。上: 水準 (10億ドル), 下: 対数。データ: FRED (RSXFSN), 1995年1月以降
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>季節性を目で確かめるには, 月ごとに値を並べて比べる図が便利である。<a class="quarto-xref" href="#fig-retail-month">図 <span>4.2</span></a> は, 小売売上高の前月比 (対数の1階差分) を, 月ごとの箱ひげ図にしたものである。前月比にするとトレンドの影響がほぼ消え, 月ごとの違い (季節性) だけが残る。12 月 (と 3 月) に大きく増え, 1 月 (と 9 月) に大きく減るパターンが, 多くの年でほぼ同じように繰り返されていることが分かる (箱の幅が狭い)。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-hidden="true" href="#cb2-1" tabindex="-1"></a><span class="fu">tibble</span>(月 <span class="ot">=</span> <span class="fu">factor</span>(<span class="fu">cycle</span>(retail)[<span class="sc">-</span><span class="dv">1</span>], <span class="at">labels =</span> <span class="fu">paste0</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="st">"月"</span>)),</span>
+<span id="cb2-2"><a aria-hidden="true" href="#cb2-2" tabindex="-1"></a>       前月比 <span class="ot">=</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(<span class="fu">diff</span>(<span class="fu">log</span>(retail)))) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a aria-hidden="true" href="#cb2-3" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(月, 前月比)) <span class="sc">+</span></span>
+<span id="cb2-4"><a aria-hidden="true" href="#cb2-4" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb2-5"><a aria-hidden="true" href="#cb2-5" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb2-6"><a aria-hidden="true" href="#cb2-6" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"前月比 (%)"</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-retail-month">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-retail-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-retail-month-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-retail-month-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.2: 米国の小売売上高の前月比 (対数の1階差分 ×100, %) の月別の箱ひげ図 (1995年2月以降)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>トレンドや季節性を持つ系列の標本 ACF は, 特徴的な形になる。トレンドがあると ACF はゆっくり減衰し, 季節性があると ACF は季節の周期 (12 か月) で波打つ (第2章の <a class="quarto-xref" href="02-stationarity.html#fig-ap-acf">図 <span>2.1</span></a> も参照)。</p>
+</section>
+<section class="level2" data-number="4.2" id="sec-ma-trend">
+<h2 class="anchored" data-anchor-id="sec-ma-trend" data-number="4.2"><span class="header-section-number">4.2</span> 移動平均によるトレンドの推定</h2>
+<p>トレンドを取り出す最も素朴な方法は, <strong>移動平均</strong>である。各時点の前後の値を平均すると, 短期的な変動がならされて, 長期的な動きが残る。</p>
+<p>月次データで季節性を取り除きながらトレンドを推定するには, ちょうど 12 か月分を平均すればよい。12 は偶数なので中心が半端な位置になるが, 両端の月に半分の重みを付けた13項の移動平均 <span id="eq-cma12"><span class="math display">\[
+\hat m_t = \frac{1}{12}\Bigl(\tfrac12 X_{t-6} + X_{t-5} + \cdots + X_{t+5} + \tfrac12 X_{t+6}\Bigr)
+\tag{4.2}\]</span></span> を使うと, 時点 <span class="math inline">\(t\)</span> を中心とする平均になる (<strong>中心化移動平均</strong>)。どの月も 12 か月の中にちょうど1回ずつ (両端は半分ずつ) 含まれるので, 季節変動は打ち消され, トレンドだけが残る。</p>
+<p><a class="quarto-xref" href="#fig-ma-sim">図 <span>4.3</span></a> は, トレンド・季節性・ノイズを人工的に合成した系列に <a class="quarto-xref" href="#eq-cma12">式 <span>4.2</span></a> を当てはめたものである。移動平均は真のトレンドをよく再現している。ただし, 両端の6か月ずつは計算できない。直近のトレンドが最も知りたい場面で使えないのは, 移動平均の弱点である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" href="#cb3-1" tabindex="-1"></a>tt <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">144</span></span>
+<span id="cb3-2"><a aria-hidden="true" href="#cb3-2" tabindex="-1"></a>trend_true <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> tt</span>
+<span id="cb3-3"><a aria-hidden="true" href="#cb3-3" tabindex="-1"></a>seasonal_true <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="sc">*</span> <span class="fu">sin</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> tt <span class="sc">/</span> <span class="dv">12</span>) <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">4</span> <span class="sc">*</span> pi <span class="sc">*</span> tt <span class="sc">/</span> <span class="dv">12</span>)</span>
+<span id="cb3-4"><a aria-hidden="true" href="#cb3-4" tabindex="-1"></a>y_sim <span class="ot">&lt;-</span> <span class="fu">ts</span>(trend_true <span class="sc">+</span> seasonal_true <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">144</span>, <span class="at">sd =</span> <span class="dv">3</span>), <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2015</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb3-5"><a aria-hidden="true" href="#cb3-5" tabindex="-1"></a>w12 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">11</span>), <span class="fl">0.5</span>) <span class="sc">/</span> <span class="dv">12</span></span>
+<span id="cb3-6"><a aria-hidden="true" href="#cb3-6" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">date =</span> <span class="fu">as.numeric</span>(<span class="fu">time</span>(y_sim)), 原系列 <span class="ot">=</span> <span class="fu">as.numeric</span>(y_sim),</span>
+<span id="cb3-7"><a aria-hidden="true" href="#cb3-7" tabindex="-1"></a>       <span class="st">`</span><span class="at">移動平均</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(y_sim, w12, <span class="at">sides =</span> <span class="dv">2</span>)),</span>
+<span id="cb3-8"><a aria-hidden="true" href="#cb3-8" tabindex="-1"></a>       <span class="st">`</span><span class="at">真のトレンド</span><span class="st">`</span> <span class="ot">=</span> trend_true) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a aria-hidden="true" href="#cb3-9" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>date) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a aria-hidden="true" href="#cb3-10" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(date, value, <span class="at">colour =</span> name, <span class="at">linewidth =</span> name)) <span class="sc">+</span></span>
+<span id="cb3-11"><a aria-hidden="true" href="#cb3-11" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a aria-hidden="true" href="#cb3-12" tabindex="-1"></a>  <span class="fu">scale_linewidth_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(原系列 <span class="ot">=</span> <span class="fl">0.3</span>, 移動平均 <span class="ot">=</span> <span class="fl">0.8</span>, 真のトレンド <span class="ot">=</span> <span class="fl">0.8</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb3-13"><a aria-hidden="true" href="#cb3-13" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(原系列 <span class="ot">=</span> <span class="st">"grey60"</span>, 移動平均 <span class="ot">=</span> <span class="st">"black"</span>, 真のトレンド <span class="ot">=</span> <span class="st">"firebrick"</span>)) <span class="sc">+</span></span>
+<span id="cb3-14"><a aria-hidden="true" href="#cb3-14" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-ma-sim">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ma-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-ma-sim-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ma-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.3: 人工データ (トレンド + 季節性 + ノイズ) に 12 か月中心化移動平均を当てはめた結果
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-1-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 移動平均が作り出す見かけの周期 (Slutsky 効果)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-1-contents callout-collapse collapse" id="callout-1">
+<div class="callout-body-container callout-body">
+<p>移動平均はノイズをならす便利な道具だが, 副作用もある。互いに無相関なノイズ <span class="math inline">\(\{e_t\}\)</span> に移動平均をかけた系列 <span class="math inline">\(y_t = \frac{1}{k}(e_t + e_{t-1} + \cdots + e_{t-k+1})\)</span> は, 隣り合う値が多くの項を共有するので, 正の自己相関 (ラグ <span class="math inline">\(j &lt; k\)</span> で <span class="math inline">\(\rho(j) = 1 - j/k\)</span>) を持つ。さらに移動平均や差分を繰り返すと, もとのデータには存在しない規則的な波が現れることがある。Slutsky は, 景気循環のような波が「ランダムなショックの累積」から生まれうることを, この性質を使って示した <span class="citation" data-cites="slutsky1937">(<a href="references.html#ref-slutsky1937" role="doc-biblioref">Slutzky, 1937</a>)</span>。</p>
+<p>実務上の教訓は, 移動平均や差分などの加工をしたデータに見える周期を, そのまま「経済の周期」と解釈してはいけない, ということである。第3章の鉱工業生産の前年同月比に現れたラグ 12 の負の自己相関も, データの加工 (12 か月の変化) が作り出した構造の一例である。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level2" data-number="4.3" id="sec-decompose">
+<h2 class="anchored" data-anchor-id="sec-decompose" data-number="4.3"><span class="header-section-number">4.3</span> 古典的分解と STL</h2>
+<section class="level3" data-number="4.3.1" id="古典的分解">
+<h3 class="anchored" data-anchor-id="古典的分解" data-number="4.3.1"><span class="header-section-number">4.3.1</span> 古典的分解</h3>
+<p>トレンドを移動平均で推定したら, 次のように季節成分を推定できる (<strong>古典的分解</strong>, R の <code>decompose()</code>)。</p>
+<ol type="1">
+<li>中心化移動平均 <a class="quarto-xref" href="#eq-cma12">式 <span>4.2</span></a> でトレンド <span class="math inline">\(\hat m_t\)</span> を推定する。</li>
+<li>原系列からトレンドを除く (加法モデルなら <span class="math inline">\(X_t - \hat m_t\)</span>, 乗法モデルなら <span class="math inline">\(X_t / \hat m_t\)</span>)。</li>
+<li><ol start="2" type="1">
+<li>の値を月ごとに平均し, 各月の季節成分 (季節指数) とする。12 か月の合計が 0 (乗法モデルでは平均が 1) になるように調整する。</li>
+</ol></li>
+<li>残りを不規則変動とする。</li>
+</ol>
+<p>米国の小売売上高に乗法モデルの古典的分解を当てはめると, 月ごとの季節指数は <a class="quarto-xref" href="#tbl-seasonal-index">表 <span>4.1</span></a> のようになる。12 月の売上は, トレンドの水準より約 15 % 高く, 1〜2月は約 10% 低い。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" href="#cb4-1" tabindex="-1"></a>dec_r <span class="ot">&lt;-</span> <span class="fu">decompose</span>(retail, <span class="at">type =</span> <span class="st">"multiplicative"</span>)</span>
+<span id="cb4-2"><a aria-hidden="true" href="#cb4-2" tabindex="-1"></a><span class="fu">tibble</span>(月 <span class="ot">=</span> <span class="fu">paste0</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="st">"月"</span>), 季節指数 <span class="ot">=</span> dec_r<span class="sc">$</span>figure) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a aria-hidden="true" href="#cb4-3" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> 月, <span class="at">values_from =</span> 季節指数) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a aria-hidden="true" href="#cb4-4" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-seasonal-index">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-seasonal-index-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 4.1: 米国の小売売上高の季節指数 (乗法モデルの古典的分解。1 より大きい月は売上が季節的に多い)
+</figcaption>
+<div aria-describedby="tbl-seasonal-index-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 5%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+<col style="width: 8%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">1月</th>
+<th style="text-align: right;">2月</th>
+<th style="text-align: right;">3月</th>
+<th style="text-align: right;">4月</th>
+<th style="text-align: right;">5月</th>
+<th style="text-align: right;">6月</th>
+<th style="text-align: right;">7月</th>
+<th style="text-align: right;">8月</th>
+<th style="text-align: right;">9月</th>
+<th style="text-align: right;">10月</th>
+<th style="text-align: right;">11月</th>
+<th style="text-align: right;">12月</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.889</td>
+<td style="text-align: right;">1.009</td>
+<td style="text-align: right;">0.986</td>
+<td style="text-align: right;">1.044</td>
+<td style="text-align: right;">1.013</td>
+<td style="text-align: right;">1.013</td>
+<td style="text-align: right;">1.032</td>
+<td style="text-align: right;">0.961</td>
+<td style="text-align: right;">0.991</td>
+<td style="text-align: right;">1.006</td>
+<td style="text-align: right;">1.154</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>古典的分解は分かりやすいが, 季節のパターンが全期間で同じだと仮定している点, 両端のトレンドが求まらない点, 外れ値に弱い点が弱点である。</p>
+</section>
+<section class="level3" data-number="4.3.2" id="stl-分解">
+<h3 class="anchored" data-anchor-id="stl-分解" data-number="4.3.2"><span class="header-section-number">4.3.2</span> STL 分解</h3>
+<p>これらの弱点を改善した方法に <strong>STL</strong> (Seasonal and Trend decomposition using Loess) がある <span class="citation" data-cites="cleveland1990">(<a href="references.html#ref-cleveland1990" role="doc-biblioref">Cleveland et al., 1990</a>)</span>。STL は, 局所的な回帰 (loess) を使ってトレンドと季節成分を交互に推定し直す方法で, 次の特徴がある。</p>
+<ul>
+<li>季節のパターンが時間とともにゆっくり変化することを許す (どのくらい変化を許すかは引数 <code>s.window</code> で調整する)。</li>
+<li>両端までトレンドを推定できる。</li>
+<li>外れ値の影響を受けにくくする設定 (頑健推定) がある。</li>
+</ul>
+<p><a class="quarto-xref" href="#fig-stl-retail">図 <span>4.4</span></a> は, 小売売上高の対数を STL で分解したものである。2020 年春の新型コロナウイルス感染拡大による急な落ち込みは, トレンドではなく不規則変動に現れている。一時的なショックを季節性やトレンドと区別できることが, 分解の利点である。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" href="#cb5-1" tabindex="-1"></a>stl_r <span class="ot">&lt;-</span> <span class="fu">stl</span>(<span class="fu">log</span>(retail), <span class="at">s.window =</span> <span class="dv">13</span>)</span>
+<span id="cb5-2"><a aria-hidden="true" href="#cb5-2" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">date =</span> um<span class="sc">$</span>date,</span>
+<span id="cb5-3"><a aria-hidden="true" href="#cb5-3" tabindex="-1"></a>       <span class="st">`</span><span class="at">対数 (原系列)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="fu">log</span>(retail)),</span>
+<span id="cb5-4"><a aria-hidden="true" href="#cb5-4" tabindex="-1"></a>       トレンド <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_r<span class="sc">$</span>time.series[, <span class="st">"trend"</span>]),</span>
+<span id="cb5-5"><a aria-hidden="true" href="#cb5-5" tabindex="-1"></a>       季節成分 <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_r<span class="sc">$</span>time.series[, <span class="st">"seasonal"</span>]),</span>
+<span id="cb5-6"><a aria-hidden="true" href="#cb5-6" tabindex="-1"></a>       不規則変動 <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_r<span class="sc">$</span>time.series[, <span class="st">"remainder"</span>])) <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a aria-hidden="true" href="#cb5-7" tabindex="-1"></a>  <span class="fu">plot_components</span>()</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-stl-retail">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stl-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-stl-retail-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stl-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.4: 米国の小売売上高 (対数) の STL 分解 (s.window = 13)。データ: FRED (RSXFSN)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>日本の消費者物価指数 (CPI, 総合) にも同じ分解を当てはめてみる (<a class="quarto-xref" href="#fig-stl-cpi">図 <span>4.5</span></a>)。CPI の季節成分は, 対数の 100 倍で −0.5〜+0.4 程度 (指数でおよそ ±0.5% 以内) と小さい。季節性の主な源は, 生鮮食品の価格や, 季節的な料金の変化などである。トレンドを見ると, 長いデフレ・低インフレの時期の後, 2022 年以降に上昇が加速したことが分かる。2014 年4月と 2019 年10月の消費税率の引き上げによる段差は, トレンドの急な変化として現れる。消費税のような制度変更の効果をきちんと取り出すには, 第6章で学ぶ介入変数付きの回帰モデルを使う。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" href="#cb6-1" tabindex="-1"></a>cpi <span class="ot">&lt;-</span> <span class="fu">load_fts_data</span>(<span class="st">"jp_cpi_monthly"</span>) <span class="sc">|&gt;</span> <span class="fu">filter</span>(date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2000-01-01"</span>))</span>
+<span id="cb6-2"><a aria-hidden="true" href="#cb6-2" tabindex="-1"></a>cpi_ts <span class="ot">&lt;-</span> <span class="fu">to_ts_monthly</span>(cpi, <span class="st">"cpi"</span>)</span>
+<span id="cb6-3"><a aria-hidden="true" href="#cb6-3" tabindex="-1"></a>stl_c <span class="ot">&lt;-</span> <span class="fu">stl</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">log</span>(cpi_ts), <span class="at">s.window =</span> <span class="dv">13</span>)</span>
+<span id="cb6-4"><a aria-hidden="true" href="#cb6-4" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">date =</span> cpi<span class="sc">$</span>date,</span>
+<span id="cb6-5"><a aria-hidden="true" href="#cb6-5" tabindex="-1"></a>       <span class="st">`</span><span class="at">原系列</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">log</span>(cpi_ts)),</span>
+<span id="cb6-6"><a aria-hidden="true" href="#cb6-6" tabindex="-1"></a>       トレンド <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_c<span class="sc">$</span>time.series[, <span class="st">"trend"</span>]),</span>
+<span id="cb6-7"><a aria-hidden="true" href="#cb6-7" tabindex="-1"></a>       季節成分 <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_c<span class="sc">$</span>time.series[, <span class="st">"seasonal"</span>]),</span>
+<span id="cb6-8"><a aria-hidden="true" href="#cb6-8" tabindex="-1"></a>       不規則変動 <span class="ot">=</span> <span class="fu">as.numeric</span>(stl_c<span class="sc">$</span>time.series[, <span class="st">"remainder"</span>])) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a aria-hidden="true" href="#cb6-9" tabindex="-1"></a>  <span class="fu">plot_components</span>()</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-stl-cpi">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stl-cpi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-stl-cpi-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stl-cpi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.5: 日本の消費者物価指数 (総合, 季節調整前) の対数 ×100 の STL 分解。データ: 総務省統計局, FRED (OECD)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-2-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 公的統計の季節調整
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-2-contents callout-collapse collapse" id="callout-2">
+<div class="callout-body-container callout-body">
+<p>政府や中央銀行が公表する「季節調整済み」の系列の多くは, 米国センサス局の <strong>X-12-ARIMA</strong> <span class="citation" data-cites="findley1998">(<a href="references.html#ref-findley1998" role="doc-biblioref">Findley et al., 1998</a>)</span> や, その後継の <strong>X-13ARIMA-SEATS</strong> で作られている (例えば, 日本の四半期別 GDP 速報 (内閣府) の季節調整には X-12-ARIMA が使われている)。これらは, 移動平均による分解を基本としながら, 次の工夫を組み合わせた方法である。</p>
+<ul>
+<li>系列の両端を ARIMA モデル (第5章) の予測値で延長してから移動平均をとり, 端のトレンドの推定を改善する。</li>
+<li>曜日の構成 (月ごとの営業日数の違い), 祝日 (日本なら大型連休), うるう年の効果を回帰で取り除く。</li>
+<li>外れ値や水準の変化を自動で検出して取り除く。</li>
+</ul>
+<p>季節調整済みの系列は, 推計方法やデータの改定によって, 過去にさかのぼって値が変わることがある。季節調整済みのデータを分析に使うときは, この点に注意する必要がある。R では, X-13ARIMA-SEATS を <code>seasonal</code> パッケージから使うことができる <span class="citation" data-cites="sax2018">(<a href="references.html#ref-sax2018" role="doc-biblioref">Sax &amp; Eddelbuettel, 2018</a>)</span>。</p>
+<p>移動平均に基づく方法とは別に, 日本の統計数理研究所では, トレンド・季節成分・不規則変動をそれぞれ確率的に変化する成分としてモデル化し, 成分の「滑らかさ」についての事前の仮定 (平滑化事前分布) のもとで推定する方法が開発された。ベイズ型の季節調整法 BAYSEA <span class="citation" data-cites="akaike1980">(<a href="references.html#ref-akaike1980" role="doc-biblioref">Akaike, 1980</a>)</span> や, 状態空間モデルとカルマンフィルターを使う DECOMP <span class="citation" data-cites="kitagawagersch1984">(<a href="references.html#ref-kitagawagersch1984" role="doc-biblioref">Kitagawa &amp; Gersch, 1984</a>)</span> がその例で, R の <code>timsac</code> パッケージで使うことができる。後者の考え方は, 第12・13章の状態空間モデル (構造時系列モデル) と同じものである <span class="citation" data-cites="kitagawa2005">(<a href="references.html#ref-kitagawa2005" role="doc-biblioref">北川, 2005</a>)</span>。</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section class="level2" data-number="4.4" id="sec-diff">
+<h2 class="anchored" data-anchor-id="sec-diff" data-number="4.4"><span class="header-section-number">4.4</span> 差分によるトレンドと季節性の除去</h2>
+<p>成分を推定して取り除く代わりに, <strong>差分</strong>をとってトレンドや季節性を消す方法もある。</p>
+<ul>
+<li><strong>1階差分</strong> <span class="math inline">\(\Delta X_t = X_t - X_{t-1}\)</span>: 直線的なトレンド <span class="math inline">\(X_t = a + bt + e_t\)</span> は, 差分をとると <span class="math inline">\(\Delta X_t = b + e_t - e_{t-1}\)</span> と定数 (+ ノイズ) になる。</li>
+<li><strong>季節差分</strong> <span class="math inline">\(\Delta_{12} X_t = X_t - X_{t-12}\)</span>: 毎年同じ季節パターン (<span class="math inline">\(s_t = s_{t-12}\)</span>) は, 季節差分で消える。</li>
+</ul>
+<p>対数をとった系列の差分は, 近似的に変化率になる。<span class="math inline">\(\Delta \log X_t\)</span> は前月比, <span class="math inline">\(\Delta_{12} \log X_t\)</span> は<strong>前年同月比</strong>である。経済ニュースでおなじみの前年同月比は, 季節差分によって季節性を取り除いた系列なのである。</p>
+<p><a class="quarto-xref" href="#fig-diff-retail">図 <span>4.6</span></a> は, 小売売上高の対数に差分をとったときの標本 ACF である。対数の水準のままでは ACF はほとんど減衰しない (トレンド)。1階差分だけでは, ラグ 12, 24, 36 に大きな自己相関が残る (季節性)。季節差分と1階差分の両方をとると, ACF はほぼ定常な系列の形になる。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" href="#cb7-1" tabindex="-1"></a>lr <span class="ot">&lt;-</span> <span class="fu">log</span>(retail)</span>
+<span id="cb7-2"><a aria-hidden="true" href="#cb7-2" tabindex="-1"></a>(<span class="fu">plot_acf</span>(lr, <span class="dv">48</span>, <span class="at">title =</span> <span class="st">"対数 (水準)"</span>) <span class="sc">|</span> <span class="fu">plot_acf</span>(<span class="fu">diff</span>(lr), <span class="dv">48</span>, <span class="at">title =</span> <span class="st">"1階差分"</span>)) <span class="sc">/</span></span>
+<span id="cb7-3"><a aria-hidden="true" href="#cb7-3" tabindex="-1"></a>  (<span class="fu">plot_acf</span>(<span class="fu">diff</span>(lr, <span class="at">lag =</span> <span class="dv">12</span>), <span class="dv">48</span>, <span class="at">title =</span> <span class="st">"季節差分 (前年同月比)"</span>) <span class="sc">|</span></span>
+<span id="cb7-4"><a aria-hidden="true" href="#cb7-4" tabindex="-1"></a>     <span class="fu">plot_acf</span>(<span class="fu">diff</span>(<span class="fu">diff</span>(lr, <span class="at">lag =</span> <span class="dv">12</span>)), <span class="dv">48</span>, <span class="at">title =</span> <span class="st">"季節差分 + 1階差分"</span>))</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-diff-retail">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-diff-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-diff-retail-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-diff-retail-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.6: 米国の小売売上高 (対数) と, その差分の標本 ACF (ラグ 48 まで)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>季節差分だけでは, ACF はまだゆっくり減衰している。前年同月比はトレンドを含まないが, 景気の局面によって長期間プラスやマイナスが続くので, 強い持続性を持つからである。どの差分をとれば定常とみなせるかは, 第5章で学ぶ単位根検定で判断する。差分をとった後の系列を ARMA モデルで表したものが, 第5章の ARIMA モデル・SARIMA モデルである。</p>
+<p>分解と差分は, 目的が異なる。分解は「各成分がどうなっているか」を知りたいとき (季節調整済みの水準を見たい, トレンドの転換点を見たい) に, 差分は「定常な系列に変換して確率モデルを当てはめたい」ときに使う。</p>
+</section>
+<section class="level2" data-number="4.5" id="sec-exp-smoothing">
+<h2 class="anchored" data-anchor-id="sec-exp-smoothing" data-number="4.5"><span class="header-section-number">4.5</span> 指数平滑化と Holt–Winters 法</h2>
+<p>分解は過去の構造を理解するのに便利だが, 予測には向かない (移動平均は両端が計算できない)。トレンドと季節性を持つ系列を予測する方法として, 実務で広く使われているのが<strong>指数平滑化</strong>である。</p>
+<section class="level3" data-number="4.5.1" id="単純指数平滑化">
+<h3 class="anchored" data-anchor-id="単純指数平滑化" data-number="4.5.1"><span class="header-section-number">4.5.1</span> 単純指数平滑化</h3>
+<p>トレンドも季節性もない系列の水準を, 過去の観測値の加重平均で推定する。ただし, 新しい観測値ほど大きな重みを付ける。 <span id="eq-ses"><span class="math display">\[
+\ell_t = \alpha X_t + (1 - \alpha)\ell_{t-1}, \qquad 0 &lt; \alpha &lt; 1
+\tag{4.3}\]</span></span> <span class="math inline">\(\ell_t\)</span> は時点 <span class="math inline">\(t\)</span> での水準の推定値で, 将来の値の予測にもこれを使う (<span class="math inline">\(\hat X_{t+h|t} = \ell_t\)</span>)。<a class="quarto-xref" href="#eq-ses">式 <span>4.3</span></a> を繰り返し代入すると <span class="math display">\[
+\ell_t = \alpha X_t + \alpha(1 - \alpha)X_{t-1} + \alpha(1 - \alpha)^2 X_{t-2} + \cdots
+\]</span> となり, <span class="math inline">\(j\)</span> 期前の観測値の重みは <span class="math inline">\(\alpha(1 - \alpha)^j\)</span> と<strong>指数的に減衰</strong>する。これが「指数平滑化」の名前の由来である。<span class="math inline">\(\alpha\)</span> が大きいほど直近の値を重視し, 推定値は速く変化する。<span class="math inline">\(\alpha\)</span> は, 1期先予測誤差の2乗和が最小になるように選ぶ。</p>
+<p>単純指数平滑化の予測は, 第5章で学ぶ ARIMA(0,1,1) モデルの予測と一致することが知られている。「ランダムウォークに観測ノイズが加わった系列の水準を推定する」方法とも解釈でき, 第12章の状態空間モデル (局所水準モデル) につながる。</p>
+</section>
+<section class="level3" data-number="4.5.2" id="holt-法と-holtwinters-法">
+<h3 class="anchored" data-anchor-id="holt-法と-holtwinters-法" data-number="4.5.2"><span class="header-section-number">4.5.2</span> Holt 法と Holt–Winters 法</h3>
+<p>トレンドを持つ系列には, 水準 <span class="math inline">\(\ell_t\)</span> に加えて傾き <span class="math inline">\(b_t\)</span> も平滑化で更新する <strong>Holt 法</strong>を使う。さらに季節成分 <span class="math inline">\(s_t\)</span> も更新するのが <strong>Holt–Winters 法</strong>である <span class="citation" data-cites="holt2004 winters1960">(<a href="references.html#ref-holt2004" role="doc-biblioref">Holt, 2004</a>; <a href="references.html#ref-winters1960" role="doc-biblioref">Winters, 1960</a>)</span>。季節の周期を <span class="math inline">\(m\)</span> (月次なら 12) として, 加法型の Holt–Winters 法は次のとおりである。</p>
+<p><span id="eq-hw"><span class="math display">\[
+\begin{aligned}
+\ell_t &amp;= \alpha(X_t - s_{t-m}) + (1 - \alpha)(\ell_{t-1} + b_{t-1}) &amp;&amp; \text{(水準)}\\
+b_t &amp;= \beta(\ell_t - \ell_{t-1}) + (1 - \beta)b_{t-1} &amp;&amp; \text{(傾き)}\\
+s_t &amp;= \gamma(X_t - \ell_t) + (1 - \gamma)s_{t-m} &amp;&amp; \text{(季節)}\\
+\hat X_{t+h|t} &amp;= \ell_t + h\,b_t + s_{t+h-m(k+1)} &amp;&amp; \text{(予測)}
+\end{aligned}
+\tag{4.4}\]</span></span></p>
+<p>ここで <span class="math inline">\(k\)</span> は <span class="math inline">\((h-1)/m\)</span> の整数部分で, 予測には直近1年分の季節成分を使う。式は複雑に見えるが, どの行も「新しい情報」と「前期の推定値」の加重平均であり, 考え方は単純指数平滑化と同じである。平滑化の係数 <span class="math inline">\(\alpha, \beta, \gamma\)</span> は, 1期先予測誤差の2乗和が最小になるように選ぶ。推定された係数は, 各成分の性質の目安になる。係数が 1 に近い成分は, 新しい観測値に素早く反応する (変化しやすい)。0 に近い成分は, 過去の推定値をほとんどそのまま引き継ぐ (ほぼ一定)。例えば <span class="math inline">\(\beta\)</span> が 0 に近ければ, 傾きは期間を通じてほとんど変わらないと推定されたことになる。</p>
+</section>
+<section class="level3" data-number="4.5.3" id="ets-指数平滑化の統計モデル">
+<h3 class="anchored" data-anchor-id="ets-指数平滑化の統計モデル" data-number="4.5.3"><span class="header-section-number">4.5.3</span> ETS: 指数平滑化の統計モデル</h3>
+<p>指数平滑化はもともと経験的な予測法として生まれたが, 現在では, 誤差 (Error)・トレンド (Trend)・季節 (Seasonal) の型を組み合わせた<strong>状態空間モデル</strong>として定式化されている (<strong>ETS モデル</strong> <span class="citation" data-cites="hyndman2021">(<a href="references.html#ref-hyndman2021" role="doc-biblioref">Hyndman &amp; Athanasopoulos, 2021</a>)</span>)。各成分を「なし (N)」「加法 (A)」「乗法 (M)」などから選び, 例えば ETS(A, A, A) は加法誤差・加法トレンド・加法季節で, 加法型の Holt–Winters 法に対応する。統計モデルとして書くことで, 最尤法でのパラメータ推定, 情報量規準によるモデル選択, 予測区間の計算ができるようになる。R の <code>ets()</code> は, 情報量規準で最もよい型を自動で選ぶ。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout" class="callout-header d-flex align-content-center collapsed" data-bs-target=".callout-3-contents" data-bs-toggle="collapse">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ノート</span>発展: 乗法型の季節性と減衰トレンド
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div class="callout-3-contents callout-collapse collapse" id="callout-3">
+<div class="callout-body-container callout-body">
+<p><strong>乗法型の Holt–Winters 法</strong>。季節変動の幅が水準に比例する場合は, <a class="quarto-xref" href="#eq-hw">式 <span>4.4</span></a> の季節成分を割り算・掛け算で扱う。 <span class="math display">\[
+\ell_t = \alpha\frac{X_t}{s_{t-m}} + (1 - \alpha)(\ell_{t-1} + b_{t-1}), \qquad
+s_t = \gamma\frac{X_t}{\ell_t} + (1 - \gamma)s_{t-m}, \qquad
+\hat X_{t+h|t} = (\ell_t + h\,b_t)\,s_{t+h-m(k+1)}
+\]</span> (傾き <span class="math inline">\(b_t\)</span> の式は加法型と同じ)。本文の予測の比較では, 代わりに対数をとってから加法型を当てはめている。どちらでもよいが, 対数をとる方法は予測値が負にならないという利点がある。</p>
+<p><strong>減衰トレンド</strong> (damped trend)。Holt 法の予測 <span class="math inline">\(\ell_t + h\,b_t\)</span> は, 直近の傾きが永遠に続くと仮定するので, 長期の予測では行き過ぎることが多い。傾きの影響を <span class="math inline">\(\phi\,(0 &lt; \phi &lt; 1)\)</span> の割合で徐々に弱める <span class="math display">\[
+\hat X_{t+h|t} = \ell_t + (\phi + \phi^2 + \cdots + \phi^h)\,b_t
+\]</span> は, 多くの予測コンペティションで精度がよいことが知られている。<code>ets()</code> はこの型 (トレンドが Ad) も候補に含めて自動で選ぶ。</p>
+</div>
+</div>
+</div>
+</section>
+<section class="level3" data-number="4.5.4" id="予測の比較">
+<h3 class="anchored" data-anchor-id="予測の比較" data-number="4.5.4"><span class="header-section-number">4.5.4</span> 予測の比較</h3>
+<p>小売売上高について, 2023 年12月までのデータで当てはめ, 2024 年1月以降を予測して実績と比べる (<a class="quarto-xref" href="#fig-hw-forecast">図 <span>4.7</span></a>, <a class="quarto-xref" href="#tbl-hw-accuracy">表 <span>4.2</span></a>)。比較の基準として, 「学習期間の最後の1年の同じ月の値を, そのまま予測値とする」<strong>季節ナイーブ予測</strong>も加える。</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" href="#cb8-1" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">window</span>(retail, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2023</span>, <span class="dv">12</span>))</span>
+<span id="cb8-2"><a aria-hidden="true" href="#cb8-2" tabindex="-1"></a>test  <span class="ot">&lt;-</span> <span class="fu">window</span>(retail, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2024</span>, <span class="dv">1</span>))</span>
+<span id="cb8-3"><a aria-hidden="true" href="#cb8-3" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">length</span>(test)</span>
+<span id="cb8-4"><a aria-hidden="true" href="#cb8-4" tabindex="-1"></a>hw <span class="ot">&lt;-</span> <span class="fu">HoltWinters</span>(<span class="fu">log</span>(train), <span class="at">seasonal =</span> <span class="st">"additive"</span>)</span>
+<span id="cb8-5"><a aria-hidden="true" href="#cb8-5" tabindex="-1"></a>hw_fc <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">as.numeric</span>(<span class="fu">predict</span>(hw, <span class="at">n.ahead =</span> h)))</span>
+<span id="cb8-6"><a aria-hidden="true" href="#cb8-6" tabindex="-1"></a>fit_ets <span class="ot">&lt;-</span> <span class="fu">ets</span>(train, <span class="at">lambda =</span> <span class="dv">0</span>)                    <span class="co"># 対数をとってから当てはめる</span></span>
+<span id="cb8-7"><a aria-hidden="true" href="#cb8-7" tabindex="-1"></a>ets_fc <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">forecast</span>(fit_ets, <span class="at">h =</span> h)<span class="sc">$</span>mean)</span>
+<span id="cb8-8"><a aria-hidden="true" href="#cb8-8" tabindex="-1"></a>sn_fc  <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">snaive</span>(train, <span class="at">h =</span> h)<span class="sc">$</span>mean)</span>
+<span id="cb8-9"><a aria-hidden="true" href="#cb8-9" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">date =</span> <span class="fu">as.numeric</span>(<span class="fu">time</span>(test)), 実績 <span class="ot">=</span> <span class="fu">as.numeric</span>(test),</span>
+<span id="cb8-10"><a aria-hidden="true" href="#cb8-10" tabindex="-1"></a>       <span class="st">`</span><span class="at">Holt-Winters</span><span class="st">`</span> <span class="ot">=</span> hw_fc, <span class="at">ETS =</span> ets_fc, <span class="st">`</span><span class="at">季節ナイーブ</span><span class="st">`</span> <span class="ot">=</span> sn_fc) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a aria-hidden="true" href="#cb8-11" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>date) <span class="sc">|&gt;</span></span>
+<span id="cb8-12"><a aria-hidden="true" href="#cb8-12" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">name =</span> <span class="fu">fct_relevel</span>(name, <span class="st">"実績"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-13"><a aria-hidden="true" href="#cb8-13" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(date, value, <span class="at">colour =</span> name, <span class="at">linewidth =</span> name)) <span class="sc">+</span></span>
+<span id="cb8-14"><a aria-hidden="true" href="#cb8-14" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb8-15"><a aria-hidden="true" href="#cb8-15" tabindex="-1"></a>  <span class="fu">scale_linewidth_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb8-16"><a aria-hidden="true" href="#cb8-16" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"steelblue"</span>, <span class="st">"firebrick"</span>, <span class="st">"grey60"</span>)) <span class="sc">+</span></span>
+<span id="cb8-17"><a aria-hidden="true" href="#cb8-17" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"10億ドル"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" id="fig-hw-forecast">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hw-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img class="img-fluid quarto-figure quarto-figure-center figure-img" src="04-trend-seasonality_files/figure-html/fig-hw-forecast-1.png" width="1050"/>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hw-forecast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図 4.7: 米国の小売売上高: 2024年1月以降の予測と実績 (学習期間は 2023年12月まで)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>R コード</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" href="#cb9-1" tabindex="-1"></a>acc <span class="ot">&lt;-</span> <span class="cf">function</span>(f, name) {</span>
+<span id="cb9-2"><a aria-hidden="true" href="#cb9-2" tabindex="-1"></a>  <span class="fu">tibble</span>(方法 <span class="ot">=</span> name, <span class="at">RMSE =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((f <span class="sc">-</span> test)<span class="sc">^</span><span class="dv">2</span>)), <span class="at">MAPE =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(<span class="fu">abs</span>(f <span class="sc">-</span> test) <span class="sc">/</span> test))</span>
+<span id="cb9-3"><a aria-hidden="true" href="#cb9-3" tabindex="-1"></a>}</span>
+<span id="cb9-4"><a aria-hidden="true" href="#cb9-4" tabindex="-1"></a><span class="fu">bind_rows</span>(<span class="fu">acc</span>(hw_fc, <span class="st">"Holt-Winters (対数, 加法)"</span>),</span>
+<span id="cb9-5"><a aria-hidden="true" href="#cb9-5" tabindex="-1"></a>          <span class="fu">acc</span>(ets_fc, <span class="fu">paste0</span>(fit_ets<span class="sc">$</span>method, <span class="st">" (対数)"</span>)),</span>
+<span id="cb9-6"><a aria-hidden="true" href="#cb9-6" tabindex="-1"></a>          <span class="fu">acc</span>(sn_fc, <span class="st">"季節ナイーブ"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-7"><a aria-hidden="true" href="#cb9-7" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button class="code-copy-button" title="コピー"><i class="bi"></i></button></div>
+</details>
+<div class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center" id="tbl-hw-accuracy">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hw-accuracy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表 4.2: 予測精度の比較 (2024年1月以降)。RMSE: 平均2乗誤差の平方根 (10億ドル), MAPE: 平均絶対パーセント誤差 (%)
+</figcaption>
+<div aria-describedby="tbl-hw-accuracy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">方法</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAPE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Holt-Winters (対数, 加法)</td>
+<td style="text-align: right;">18.64</td>
+<td style="text-align: right;">2.64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ETS(A,A,A) (対数)</td>
+<td style="text-align: right;">13.29</td>
+<td style="text-align: right;">1.81</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">季節ナイーブ</td>
+<td style="text-align: right;">32.93</td>
+<td style="text-align: right;">4.34</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><code>ets()</code> が選んだのは ETS(A,A,A) (対数をとった系列に対して) で, 3つの方法の中で最も精度が高い。平均的な誤差は売上の 2% 程度であり, トレンドと季節性がはっきりした系列では, 指数平滑化が単純で頑健な予測法であることが分かる。一方, 2020 年のような予想外のショックや, 構造の変化は予測できない (R 演習で, 学習期間を 2019 年までにして試してみよう)。</p>
+</section>
+</section>
+<section class="level2" data-number="4.6" id="sec-prophet">
+<h2 class="anchored" data-anchor-id="sec-prophet" data-number="4.6"><span class="header-section-number">4.6</span> 発展: 新しい予測ツール</h2>
+<p>近年, 多数の時系列を自動で予測するためのツールがいくつも公開されている。その代表例が, Meta (旧 Facebook) が公開した <strong>Prophet</strong> である <span class="citation" data-cites="taylor2018">(<a href="references.html#ref-taylor2018" role="doc-biblioref">Taylor &amp; Letham, 2018</a>)</span>。Prophet は, 系列を <span class="math display">\[
+X_t = g(t) + s(t) + h(t) + e_t
+\]</span> と, トレンド <span class="math inline">\(g(t)\)</span> (変化点を持つ折れ線や, 上限のある成長曲線), 季節性 <span class="math inline">\(s(t)\)</span> (フーリエ級数で表す), 祝日などのイベント効果 <span class="math inline">\(h(t)\)</span> の和で表す。回帰モデルに近い構造で, 解釈しやすく, 欠測や不規則な間隔のデータも扱える。</p>
+<p>ただし, Prophet の本質は「トレンド・季節性・イベントの当てはめ」であり, 自己相関の構造 (今期の値が前期の値に依存すること) は明示的には扱わない。そのため, 金融市場の価格のように, 直近の値の情報が重要で, 安定した季節性を持たない系列の予測には向かない。新しいツールを使うときも, この章で学んだ「どの成分をどう捉えているか」を理解しておくことが大切である。第14章では, さらに新しい<strong>時系列基盤モデル</strong>を扱う。</p>
+</section>
+<section class="level2 unnumbered" id="分解からモデルへ">
+<h2 class="unnumbered anchored" data-anchor-id="分解からモデルへ">分解からモデルへ</h2>
+<p>この章の方法は, データの構造を記述し, 予測するうえで有用であるが, 不規則変動が白色ノイズになる保証はない。トレンドや季節性をより統一的に扱うには, 次の2つの道がある。</p>
+<ul>
+<li><strong>差分をとる</strong>: <span class="math inline">\(X_t - X_{t-1}\)</span> (1階差分) でトレンドを, <span class="math inline">\(X_t - X_{t-12}\)</span> (季節差分) で季節性を取り除き, 残りを ARMA モデルで表す。これが第5章の <strong>ARIMA モデル</strong>, <strong>SARIMA モデル</strong>である。</li>
+<li><strong>成分そのものを確率的にモデル化する</strong>: トレンドや季節成分が確率的に変化する過程として表す。これが第12・13章の<strong>状態空間モデル</strong>である。指数平滑化 (ETS) はその特別な場合にあたる。</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="まとめ">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>時系列は, トレンド・季節性・不規則変動の成分に分けて捉えられる。季節変動の幅が水準に比例するときは乗法モデル (対数をとって加法モデル) を使う。</li>
+<li>トレンドは中心化移動平均で推定できる。古典的分解は季節パターンが一定だと仮定するが, STL は季節パターンの変化や外れ値に対応できる。</li>
+<li>指数平滑化は, 新しい観測値ほど大きな重みを付けて水準を更新する方法で, 傾きと季節成分を加えたものが Holt–Winters 法である。ETS モデルとして統計的に定式化されている。</li>
+<li>分解や指数平滑化は, 差分による ARIMA モデル (第5章) や, 状態空間モデル (第12・13章) につながる。</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="確認問題">
+<h2 class="unnumbered anchored" data-anchor-id="確認問題">確認問題</h2>
+<div class="ln-quiz">
+<ol type="1">
+<li>加法モデルと乗法モデルの違いを, 季節変動の幅に着目して説明せよ。小売売上高にはどちらが適しているか。</li>
+<li>月次データのトレンドを推定するとき, 12 か月の移動平均を使うと季節変動が打ち消されるのはなぜか。</li>
+<li>単純指数平滑化で <span class="math inline">\(\alpha = 0.3\)</span> のとき, 1期前・2期前・3期前の観測値の重みはそれぞれいくつか。<span class="math inline">\(\alpha = 0.8\)</span> のときと比べて, 推定値の動きはどう違うか。</li>
+<li><a class="quarto-xref" href="#fig-stl-retail">図 <span>4.4</span></a> で, 2020 年春の落ち込みが不規則変動に現れているのはなぜか。この落ち込みがトレンドに入ってしまうと, どんな問題が起きるか。</li>
+<li>予測精度の比較で, 季節ナイーブ予測を基準として加えるのはなぜか。</li>
+<li>Prophet が株価の予測に向かない理由を, 自己相関という言葉を使って説明せよ。</li>
+</ol>
+</div>
+</section>
+<section class="level2 unnumbered" id="この章の-r-演習">
+<h2 class="unnumbered anchored" data-anchor-id="この章の-r-演習">この章の R 演習</h2>
+<ul>
+<li>第2日 R 演習 (2)「トレンドと季節性: 移動平均, 時系列の分解, 指数平滑化」(<a href="../lab/s02/decomp.html">実行結果のページ</a>)</li>
+</ul>
+</section>
+<section class="level2 unnumbered" id="参考書の対応箇所">
+<h2 class="unnumbered anchored" data-anchor-id="参考書の対応箇所">参考書の対応箇所</h2>
+<ul>
+<li><span class="citation" data-cites="cowpertwait2009">Cowpertwait and Metcalfe (<a href="references.html#ref-cowpertwait2009" role="doc-biblioref">2009</a>)</span>, 第1章 (分解), 第3章 (指数平滑化, Holt–Winters 法)</li>
+<li><span class="citation" data-cites="hyndman2021">Hyndman and Athanasopoulos (<a href="references.html#ref-hyndman2021" role="doc-biblioref">2021</a>)</span>, 第3章 (時系列の分解), 第8章 (指数平滑化, ETS)</li>
+<li><span class="citation" data-cites="brockwell2016">Brockwell and Davis (<a href="references.html#ref-brockwell2016" role="doc-biblioref">2016</a>)</span>, 第1章 (1.5 節: トレンドと季節成分の推定と除去)</li>
+</ul>
+<div class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" id="refs" role="list" style="display: none">
+<div class="csl-entry" id="ref-akaike1980" role="listitem">
+Akaike, H. (1980). Seasonal Adjustment by a <span>Bayesian</span> Modeling. <em>Journal of Time Series Analysis</em>, <em>1</em>(1), 1–13.
+</div>
+<div class="csl-entry" id="ref-brockwell2016" role="listitem">
+Brockwell, P. J., &amp; Davis, R. A. (2016). <em>Introduction to Time Series and Forecasting</em> (3rd ed.). Springer.
+</div>
+<div class="csl-entry" id="ref-cleveland1990" role="listitem">
+Cleveland, R. B., Cleveland, W. S., McRae, J. E., &amp; Terpenning, I. (1990). <span>STL</span>: A Seasonal-Trend Decomposition Procedure Based on Loess. <em>Journal of Official Statistics</em>, <em>6</em>(1), 3–73.
+</div>
+<div class="csl-entry" id="ref-cowpertwait2009" role="listitem">
+Cowpertwait, P. S. P., &amp; Metcalfe, A. V. (2009). <em>Introductory Time Series with <span>R</span></em>. Springer.
+</div>
+<div class="csl-entry" id="ref-findley1998" role="listitem">
+Findley, D. F., Monsell, B. C., Bell, W. R., Otto, M. C., &amp; Chen, B.-C. (1998). New Capabilities and Methods of the <span>X-12-ARIMA</span> Seasonal-Adjustment Program. <em>Journal of Business &amp; Economic Statistics</em>, <em>16</em>(2), 127–152.
+</div>
+<div class="csl-entry" id="ref-holt2004" role="listitem">
+Holt, C. C. (2004). Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages. <em>International Journal of Forecasting</em>, <em>20</em>(1), 5–10.
+</div>
+<div class="csl-entry" id="ref-hyndman2021" role="listitem">
+Hyndman, R. J., &amp; Athanasopoulos, G. (2021). <em>Forecasting: Principles and Practice</em> (3rd ed.). OTexts. <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a>
+</div>
+<div class="csl-entry" id="ref-kitagawagersch1984" role="listitem">
+Kitagawa, G., &amp; Gersch, W. (1984). A Smoothness Priors–State Space Modeling of Time Series with Trend and Seasonality. <em>Journal of the American Statistical Association</em>, <em>79</em>(386), 378–389. <a href="https://doi.org/10.1080/01621459.1984.10478060">https://doi.org/10.1080/01621459.1984.10478060</a>
+</div>
+<div class="csl-entry" id="ref-sax2018" role="listitem">
+Sax, C., &amp; Eddelbuettel, D. (2018). Seasonal Adjustment by <span>X-13ARIMA-SEATS</span> in <span>R</span>. <em>Journal of Statistical Software</em>, <em>87</em>(11), 1–17. <a href="https://doi.org/10.18637/jss.v087.i11">https://doi.org/10.18637/jss.v087.i11</a>
+</div>
+<div class="csl-entry" id="ref-slutsky1937" role="listitem">
+Slutzky, E. (1937). The Summation of Random Causes as the Source of Cyclic Processes. <em>Econometrica</em>, <em>5</em>(2), 105–146.
+</div>
+<div class="csl-entry" id="ref-taylor2018" role="listitem">
+Taylor, S. J., &amp; Letham, B. (2018). Forecasting at Scale. <em>The American Statistician</em>, <em>72</em>(1), 37–45.
+</div>
+<div class="csl-entry" id="ref-winters1960" role="listitem">
+Winters, P. R. (1960). Forecasting Sales by Exponentially Weighted Moving Averages. <em>Management Science</em>, <em>6</em>(3), 324–342.
+</div>
+<div class="csl-entry" id="ref-kitagawa2005" role="listitem">
+北川源四郎 (2005). 『時系列解析入門』岩波書店.
+</div>
+</div>
+</section>
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav aria-label="ページ" class="page-navigation">
+<div class="nav-page nav-page-previous">
+<a aria-label="ARMA モデル" class="pagination-link" href="./03-arma.html">
+<i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>  <span class="chapter-title">ARMA モデル</span></span>
+</a>
+</div>
+<div class="nav-page nav-page-next">
+<a aria-label="ARIMA モデルと単位根" class="pagination-link" href="./05-arima-unitroot.html">
+<span class="nav-page-text"><span class="chapter-number">5</span>  <span class="chapter-title">ARIMA モデルと単位根</span></span> <i class="bi bi-arrow-right-short"></i>
+</a>
+</div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+<div class="nav-footer">
+<div class="nav-footer-left">
+       
+    </div>
+<div class="nav-footer-center">
+<p>© 2026 林 高樹  |  本サイトの内容の無断での転載・複製はご遠慮ください。引用の際は出典を明記してください。</p>
+</div>
+<div class="nav-footer-right">
+       
+    </div>
+</div>
+</footer>
+</body></html>
